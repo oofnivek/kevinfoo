@@ -86,6 +86,10 @@ func TestSciencePaperAnswers(t *testing.T) {
 		"/p4-science/2": "ACDBCBDACADBCADBCDABCADBA",
 		"/p4-science/3": "BDACDCABDBACDBADBCCABDACD",
 		"/p4-science/4": "DACBADCBACBDACBCADBDACBDC",
+		"/p4-science/5": "ACBCCADACBDABABBDACDBBDDC",
+		"/p4-science/6": "CDBABACBBCCDDAABDDABACCDC",
+		"/p4-science/7": "ACDCDBBAABBCADDADBBACCACD",
+		"/p4-science/8": "CADAADBBABCBCABDDCDCDCCAB",
 	}
 	for _, p := range allPapers() {
 		rec := requestScience(t, "POST", p.Path()+"/answers", p)
