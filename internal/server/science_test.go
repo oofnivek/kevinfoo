@@ -90,6 +90,14 @@ func TestSciencePaperAnswers(t *testing.T) {
 		"/p4-science/6": "CDBABACBBCCDDAABDDABACCDC",
 		"/p4-science/7": "ACDCDBBAABBCADDADBBACCACD",
 		"/p4-science/8": "CADAADBBABCBCABDDCDCDCCAB",
+		"/p5-science/1": "DBADCCACDADBBABAABDCBDCBC",
+		"/p5-science/2": "DBDBACDBCABCABACDAADCCADB",
+		"/p5-science/3": "BACCAABBDDADABDBACDDCBCBC",
+		"/p5-science/4": "CCBBCABBADDBDDCAACDCADBBA",
+		"/p5-science/5": "CDCDDBABABCADBCCDBBDCAACA",
+		"/p5-science/6": "DCDADCDCABCBAABCDCBDAABBC",
+		"/p5-science/7": "CDCBDBDCBDAADABACACAADBCB",
+		"/p5-science/8": "BDCBCABBAACDBABCCADADDBCD",
 	}
 	for _, p := range allPapers() {
 		rec := requestScience(t, "POST", p.Path()+"/answers", p)
@@ -108,7 +116,7 @@ func TestSciencePaperAnswers(t *testing.T) {
 }
 
 func TestUnknownSciencePaper(t *testing.T) {
-	for _, path := range []string{"/p3-science/0", "/p3-science/999", "/p3-science/abc", "/p4-science/999"} {
+	for _, path := range []string{"/p3-science/0", "/p3-science/999", "/p3-science/abc", "/p4-science/999", "/p5-science/999"} {
 		if code := requestScience(t, "GET", path).Code; code != http.StatusNotFound {
 			t.Errorf("GET %s = %d, want 404", path, code)
 		}
