@@ -35,7 +35,9 @@ No topic is repeated at two levels, but MOE uses a "spiral approach": later topi
 - Materials: wood, metal, ceramic, rubber, glass, plastic, fabric.
 - Properties: strength, flexibility, waterproof or not, floats or sinks, how much light passes through.
 - Choose a material for a use because of its properties.
-- Strength means carrying a load without breaking. Flexibility means bending without breaking.
+- Strength means carrying a load without breaking. Flexibility means bending without breaking. Waterproof means not absorbing water.
+- Floating means staying on or near the surface of the water.
+- The focus is on how the properties are used.
 - **Not required:** density, or the words transparent, translucent and opaque.
 
 ### Life cycles
@@ -45,7 +47,7 @@ No topic is repeated at two levels, but MOE uses a "spiral approach": later topi
 - **Taught in P5 instead:** pollination, fertilisation, seed dispersal and germination.
 
 ### Magnets
-- A magnet can push or pull. It has two poles; like poles repel and unlike poles attract.
+- A magnet can push or pull, and can be made of iron or steel. It has two poles; like poles repel and unlike poles attract.
 - A bar magnet that hangs freely rests pointing north and south.
 - Compare magnets, magnetic materials and non-magnetic materials.
 - Make a magnet by stroking or by using electricity. Everyday uses of magnets.
@@ -95,11 +97,13 @@ Standard level is listed first, then what is different for Foundation.
 - Humans: ovaries make eggs and testes make sperm. A sperm fuses with an egg, and the fertilised egg develops in the womb.
 - Fertilisation is similar in flowering plants and humans.
 - **Not required:** the terms self-pollination and cross-pollination, pollen tubes, where exactly fertilisation happens, how the baby develops, the umbilical cord's job, growing plants from cuttings.
+- Fertilisation is when a male reproductive cell fuses with a female one. In flowering plants it leads to seeds and fruits.
 - **Foundation:** states the processes in less depth. Cells, inherited features and the plant and human comparison are not listed.
 
 ### Water
 - The three states of water: melting, freezing, boiling, evaporation, condensation.
 - Ice melts and water freezes at 0°C. Water boils at 100°C.
+- Steam that loses heat condenses into water.
 - Evaporation is affected by wind, temperature and exposed surface area.
 - The water cycle: how evaporation and condensation drive it, and why it matters.
 - Why living things need water, water pollution, and saving water.
@@ -114,6 +118,7 @@ Standard level is listed first, then what is different for Foundation.
 - Air is a mixture that includes nitrogen, oxygen, carbon dioxide and water vapour.
 - Respiratory system: nose, windpipe, lungs. Circulatory system: heart, blood, blood vessels.
 - How the digestive, respiratory and circulatory systems work together.
+- Human blood vessels carry digested food, oxygen and carbon dioxide.
 - Compare how plants, fish and humans exchange gases, and how plants and humans transport substances.
 - **Not required:** alveoli, heart chambers and valves, or the words stomata, artery, vein and capillary.
 - **Foundation:** compares gas exchange in plants and humans only. How systems work together and the transport comparison are not listed.
@@ -140,10 +145,11 @@ Standard level is listed first, then what is different for Foundation.
 - What affects survival: temperature, light, water, food and other organisms.
 - When conditions become bad, organisms adapt, move away or die.
 - Food chains and food webs: energy from the Sun, producers, consumers, predators, prey. Decomposers.
-- Organism, population and community.
+- An organism is one living thing. A population is a group of the same kind living and reproducing in one place at one time. A community is many populations living together in one place.
 - Habitats: garden, field, pond, seashore, tree, mangrove swamp.
 - Structural and behavioural adaptations: coping with conditions, getting food, escaping predators, and reproducing.
-- People's impact. Positive: conservation, reforestation. Negative: using up resources, deforestation, pollution, global warming.
+- Reproducing includes finding and attracting mates, and dispersing seeds and fruits. The features that help fruits and seeds to spread (first met in P5) count as structural adaptations.
+- People's impact. Positive: conservation, reforestation. Negative: using up resources, deforestation, pollution of land, water and air, global warming.
 - **Foundation:** food chains but not food webs. Organism, population and community, and the effects of bad conditions, are not listed.
 
 ### Photosynthesis
@@ -188,6 +194,47 @@ These links are our own reading of the syllabus.
 
 At both stages, pupils also ask questions, explain with reasons, use models and make decisions based on criteria.
 
+The syllabus also wants pupils to form a hypothesis, judge how accurate and reasonable information is, and know the limits of their apparatus.
+
+## What question words ask for
+
+Based on the syllabus glossary. Useful for structured questions as well as for explanations.
+
+| Word | What the pupil should do |
+|---|---|
+| State | Give a short answer with little or no reason |
+| List | Give several points without details |
+| Identify | Choose or name the object, event or idea |
+| Describe | Write the main points |
+| Compare | Give similarities and differences |
+| Differentiate | Give differences only |
+| Classify | Group by shared features |
+| Infer | Draw a conclusion from observations or data |
+| Predict | Say what is likely to happen, from what is already known |
+| Relate | Explain how things are connected |
+| Evaluate | Judge how reasonable and accurate something is |
+
+## Common mix-ups to test
+
+These come from our general knowledge of the topics, not from the MOE document.
+
+| Level | Mix-up | Correct idea |
+|---|---|---|
+| P3 | All metals are magnetic | Only some are, such as iron and steel |
+| P3 | Mushrooms are plants | They are fungi and cannot make food |
+| P4 | Heat and temperature are the same | Heat is energy; temperature measures how hot something is |
+| P4 | Wool or cloth makes things warm | It slows down the flow of heat |
+| P4 | Digestion ends in the stomach | It is completed in the small intestine |
+| P5 | Steam can be seen | Steam is an invisible gas; the mist we see is tiny water droplets |
+| P5 | Water evaporates only at 100°C | It evaporates at any temperature; it boils at 100°C |
+| P5 | Pollination and fertilisation are the same | Pollination moves the pollen; fertilisation is when the cells fuse |
+| P5 | We breathe out only carbon dioxide | Breathed-out air also has nitrogen, oxygen and water vapour |
+| P6 | Plants respire only at night | They respire all the time; they photosynthesise only in light |
+| P6 | Plants get their food from the soil | They make food; the soil gives water and nutrients |
+| P6 | A food chain arrow points to what is eaten | It points to the eater, showing where the energy goes |
+| P6 | Friction is always unhelpful | It also lets us walk, grip and brake |
+| P6 | Energy is used up and disappears | It changes into other forms, often heat |
+
 ## Assessment
 
 Schools are advised to base 70% to 85% of marks on written tests and 15% to 30% on performance tasks, such as practicals and projects.
@@ -209,6 +256,7 @@ Standard PSLE Science tests knowledge with understanding, and applying knowledge
 2. Use a later level's idea only if the question itself explains it.
 3. Include some fair-test and data questions, not only recall.
 4. Use four options with exactly one correct answer.
+5. Use a common mix-up as a wrong option where it fits.
 
 The P3 papers already have some questions on germination and spores, which this syllabus places in P5. Treat them as extension questions.
 

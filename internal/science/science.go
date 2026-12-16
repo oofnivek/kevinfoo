@@ -89,11 +89,27 @@ var papers = []Paper{
 		passwordHash: "c90bab1e9a089af98ec58998bb246deb758896cc85611095e77e93f9c6ab3570"},
 	{Level: 5, Number: 8, Topics: p5Paper8,
 		passwordHash: "f1c464898c5eb3c9ff0b2089a2fd3d571bd935b035078e5c88818d465371ec70"},
+	{Level: 6, Number: 1, Topics: p6Paper1,
+		passwordHash: "4863de32f1957ab28241031ea5cb34b4fac5d7478dcef9d962fcde86c16594e2"},
+	{Level: 6, Number: 2, Topics: p6Paper2,
+		passwordHash: "7fc9268f81f554cbbe8f815821bd44ae62cff478bdf3e381bf386d8f063ebd55"},
+	{Level: 6, Number: 3, Topics: p6Paper3,
+		passwordHash: "259b62bee8a8f614f1e5bf8af1506907b1ae0f51cf08bf4c056d78480693f45f"},
+	{Level: 6, Number: 4, Topics: p6Paper4,
+		passwordHash: "634fe7412a61111cdd389571e8e327254197cc92f1e0c1ffe37efc79b2b2beca"},
+	{Level: 6, Number: 5, Topics: p6Paper5,
+		passwordHash: "535226372608313c1d15ab5e1765f558f11d7e353dac53266fc9804b05ba047f"},
+	{Level: 6, Number: 6, Topics: p6Paper6,
+		passwordHash: "bf3abcc508c10e149d6ee881471977e62a215523e7f96db7d7223f4a99b3f03c"},
+	{Level: 6, Number: 7, Topics: p6Paper7,
+		passwordHash: "97bed616e41da46067877c53f0310eef443fb9ed3fe4fd9b12a1641228d9b5e0"},
+	{Level: 6, Number: 8, Topics: p6Paper8,
+		passwordHash: "6013f25e72ce03728dcebf5e805559553976d0d25359efe435065d2f41ca29af"},
 }
 
 // Levels returns every level that has papers.
 func Levels() []Level {
-	return []Level{3, 4, 5}
+	return []Level{3, 4, 5, 6}
 }
 
 // Path returns the URL of the level's list of papers.
