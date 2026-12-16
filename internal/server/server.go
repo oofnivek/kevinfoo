@@ -3,12 +3,14 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
 
 	"bookmarks/internal/bookmark"
 	"bookmarks/internal/push"
+	"bookmarks/internal/science"
 )
 
 // Renderer renders a named template to w.
@@ -36,7 +38,8 @@ func NewMux(bookmarks *bookmark.Handler, pushes *push.Handler, auth AuthHandler,
 
 	mux.HandleFunc("GET /{$}", homePage(renderer, logger, authed))
 	mux.HandleFunc("GET /jwt-decoder", toolPage(renderer, logger, "jwt-decoder"))
-	mux.HandleFunc("GET /p3-science", toolPage(renderer, logger, "p3-science"))
+	mux.HandleFunc("GET /p3-science", sciencePage(renderer, logger))
+	mux.HandleFunc("POST /p3-science/answers", scienceAnswers(logger))
 
 	mux.HandleFunc("GET /push-notifications", pushes.Page)
 	mux.HandleFunc("GET /sw.js", pushes.ServiceWorker)
@@ -73,6 +76,24 @@ func toolPage(renderer Renderer, logger *slog.Logger, name string) http.HandlerF
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := renderer.Render(w, name, nil); err != nil {
 			logger.Error("render template", "template", name, "error", err)
+		}
+	}
+}
+
+func sciencePage(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := renderer.Render(w, "p3-science", science.Paper()); err != nil {
+			logger.Error("render template", "template", "p3-science", "error", err)
+		}
+	}
+}
+
+func scienceAnswers(logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		if err := json.NewEncoder(w).Encode(science.Answers()); err != nil {
+			logger.Error("write science answers", "error", err)
 		}
 	}
 }
