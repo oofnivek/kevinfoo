@@ -7,10 +7,19 @@ import (
 
 func TestPapersAreWellFormed(t *testing.T) {
 	seen := map[string]string{}
-	for i, p := range Papers() {
-		if p.Number != i+1 {
-			t.Errorf("paper at position %d has number %d", i+1, p.Number)
+	total := 0
+	for _, level := range Levels() {
+		total += len(level.Papers())
+		for i, p := range level.Papers() {
+			if p.Number != i+1 {
+				t.Errorf("%s is at position %d", p.Title(), i+1)
+			}
 		}
+	}
+	if total != len(papers) {
+		t.Errorf("Levels covers %d of %d papers", total, len(papers))
+	}
+	for _, p := range papers {
 		if p.Count() != 25 {
 			t.Errorf("%s has %d questions, want 25", p.Title(), p.Count())
 		}

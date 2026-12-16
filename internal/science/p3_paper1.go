@@ -1,7 +1,7 @@
 package science
 
-// paper1 is P3 Science Paper 1. Options are A to D in order.
-var paper1 = []Topic{
+// p3Paper1 is P3 Science Paper 1. Options are A to D in order.
+var p3Paper1 = []Topic{
 	{Name: "Living things", Questions: []Question{
 		{
 			Text:    "Which one of these is a living thing?",

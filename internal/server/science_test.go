@@ -20,26 +20,35 @@ func requestScience(t *testing.T, method, path string) *httptest.ResponseRecorde
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /p3-science", scienceList(renderer, slog.Default()))
-	mux.HandleFunc("GET /p3-science/{number}", sciencePaper(renderer, slog.Default()))
-	mux.HandleFunc("POST /p3-science/{number}/answers", scienceAnswers(slog.Default()))
+	handleScience(mux, renderer, slog.Default())
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(method, path, nil))
 	return rec
 }
 
-func TestScienceListLinksToEveryPaper(t *testing.T) {
-	body := requestScience(t, "GET", "/p3-science").Body.String()
-	for _, p := range science.Papers() {
-		if !strings.Contains(body, fmt.Sprintf(`href="/p3-science/%d"`, p.Number)) || !strings.Contains(body, p.Title()) {
-			t.Errorf("list does not link to %s", p.Title())
+func allPapers() []science.Paper {
+	var papers []science.Paper
+	for _, level := range science.Levels() {
+		papers = append(papers, level.Papers()...)
+	}
+	return papers
+}
+
+func TestScienceListsLinkToTheirOwnPapers(t *testing.T) {
+	for _, level := range science.Levels() {
+		body := requestScience(t, "GET", level.Path()).Body.String()
+		for _, p := range allPapers() {
+			linked := strings.Contains(body, fmt.Sprintf(`href="%s"`, p.Path())) && strings.Contains(body, p.Title())
+			if want := p.Level == level; linked != want {
+				t.Errorf("%s links to %s = %t, want %t", level.Path(), p.Title(), linked, want)
+			}
 		}
 	}
 }
 
 func TestSciencePapersDoNotContainAnswers(t *testing.T) {
-	for _, p := range science.Papers() {
-		body := requestScience(t, "GET", fmt.Sprintf("/p3-science/%d", p.Number)).Body.String()
+	for _, p := range allPapers() {
+		body := requestScience(t, "GET", p.Path()).Body.String()
 		if !strings.Contains(body, p.Topics[0].Questions[0].Text) {
 			t.Errorf("%s does not contain its questions", p.Title())
 		}
@@ -55,14 +64,15 @@ func TestSciencePapersDoNotContainAnswers(t *testing.T) {
 }
 
 func TestSciencePaperAnswers(t *testing.T) {
-	want := map[int]string{
-		1: "BDACBADCDABACDBADBCADCBDC",
-		2: "CBADCBDACBDABADCBADCABDCA",
-		3: "BDACABDCBDACADBCCBADBCDAB",
-		4: "CADBCBADCABCDABDACBCDBADA",
+	want := map[string]string{
+		"/p3-science/1": "BDACBADCDABACDBADBCADCBDC",
+		"/p3-science/2": "CBADCBDACBDABADCBADCABDCA",
+		"/p3-science/3": "BDACABDCBDACADBCCBADBCDAB",
+		"/p3-science/4": "CADBCBADCABCDABDACBCDBADA",
+		"/p4-science/1": "CADBBDACBDCABDCADBCABDCAC",
 	}
-	for _, p := range science.Papers() {
-		rec := requestScience(t, "POST", fmt.Sprintf("/p3-science/%d/answers", p.Number))
+	for _, p := range allPapers() {
+		rec := requestScience(t, "POST", p.Path()+"/answers")
 		var answers []science.Answer
 		if err := json.Unmarshal(rec.Body.Bytes(), &answers); err != nil {
 			t.Fatal(err)
@@ -71,14 +81,14 @@ func TestSciencePaperAnswers(t *testing.T) {
 		for _, a := range answers {
 			key.WriteString(a.Letter)
 		}
-		if key.String() != want[p.Number] {
-			t.Errorf("%s answers = %s, want %s", p.Title(), key.String(), want[p.Number])
+		if key.String() != want[p.Path()] {
+			t.Errorf("%s answers = %s, want %s", p.Title(), key.String(), want[p.Path()])
 		}
 	}
 }
 
 func TestUnknownSciencePaper(t *testing.T) {
-	for _, path := range []string{"/p3-science/0", "/p3-science/999", "/p3-science/abc"} {
+	for _, path := range []string{"/p3-science/0", "/p3-science/999", "/p3-science/abc", "/p4-science/999"} {
 		if code := requestScience(t, "GET", path).Code; code != http.StatusNotFound {
 			t.Errorf("GET %s = %d, want 404", path, code)
 		}

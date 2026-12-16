@@ -1,4 +1,4 @@
-// Package science holds the P3 Science practice papers and their answers.
+// Package science holds the Primary Science practice papers and their answers.
 package science
 
 import "fmt"
@@ -26,26 +26,47 @@ type Answer struct {
 
 // Paper is one practice paper. Number is also its place in the list and URL.
 type Paper struct {
+	Level  Level
 	Number int
 	Topics []Topic
 }
 
-// papers holds every paper in order. Add new papers to the end.
+// Level is a primary school year, such as 3 for Primary 3.
+type Level int
+
+// papers holds every paper, in order within each level. Add new papers here.
 var papers = []Paper{
-	{Number: 1, Topics: paper1},
-	{Number: 2, Topics: paper2},
-	{Number: 3, Topics: paper3},
-	{Number: 4, Topics: paper4},
+	{Level: 3, Number: 1, Topics: p3Paper1},
+	{Level: 3, Number: 2, Topics: p3Paper2},
+	{Level: 3, Number: 3, Topics: p3Paper3},
+	{Level: 3, Number: 4, Topics: p3Paper4},
+	{Level: 4, Number: 1, Topics: p4Paper1},
 }
 
-// Papers returns every paper in order.
-func Papers() []Paper {
-	return papers
+// Levels returns every level that has papers.
+func Levels() []Level {
+	return []Level{3, 4}
 }
 
-// Find returns the paper with the given number.
-func Find(number int) (Paper, bool) {
+// Path returns the URL of the level's list of papers.
+func (l Level) Path() string {
+	return fmt.Sprintf("/p%d-science", l)
+}
+
+// Papers returns the level's papers in order.
+func (l Level) Papers() []Paper {
+	var found []Paper
 	for _, p := range papers {
+		if p.Level == l {
+			found = append(found, p)
+		}
+	}
+	return found
+}
+
+// Find returns the level's paper with the given number.
+func (l Level) Find(number int) (Paper, bool) {
+	for _, p := range l.Papers() {
 		if p.Number == number {
 			return p, true
 		}
@@ -53,9 +74,14 @@ func Find(number int) (Paper, bool) {
 	return Paper{}, false
 }
 
+// Path returns the URL of the paper.
+func (p Paper) Path() string {
+	return fmt.Sprintf("%s/%d", p.Level.Path(), p.Number)
+}
+
 // Title returns the name shown to the reader.
 func (p Paper) Title() string {
-	return fmt.Sprintf("P3 Science Paper %d", p.Number)
+	return fmt.Sprintf("P%d Science Paper %d", p.Level, p.Number)
 }
 
 // Count returns how many questions the paper has.

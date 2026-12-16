@@ -1,9 +1,9 @@
-{{define "p3-science"}}
+{{define "science-list"}}
 <!doctype html>
 <html lang="en">
 <head>
     {{template "editorial-head"}}
-    <title>P3 Science Papers</title>
+    <title>P{{.}} Science Papers</title>
 </head>
 <body class="editorial">
     <div class="container-ed">
@@ -14,14 +14,14 @@
 
         <main>
             <section class="page-head">
-                <h1>P3 Science Papers</h1>
-                <p>Multiple-choice practice on Singapore Primary 3 Science topics. Choose a paper to start.</p>
+                <h1>P{{.}} Science Papers</h1>
+                <p>Multiple-choice practice on Singapore Primary {{.}} Science topics. Choose a paper to start.</p>
             </section>
 
             <ul class="tool-list">
-                {{range .}}
+                {{range .Papers}}
                 <li>
-                    <a class="tool-row" href="/p3-science/{{.Number}}">
+                    <a class="tool-row" href="{{.Path}}">
                         <span class="tool-num">{{printf "%02d" .Number}}</span>
                         <span class="tool-name">{{.Title}}</span>
                         <span class="tool-desc">{{.Count}} questions.</span>

@@ -39,9 +39,7 @@ func NewMux(bookmarks *bookmark.Handler, pushes *push.Handler, auth AuthHandler,
 
 	mux.HandleFunc("GET /{$}", homePage(renderer, logger, authed))
 	mux.HandleFunc("GET /jwt-decoder", toolPage(renderer, logger, "jwt-decoder"))
-	mux.HandleFunc("GET /p3-science", scienceList(renderer, logger))
-	mux.HandleFunc("GET /p3-science/{number}", sciencePaper(renderer, logger))
-	mux.HandleFunc("POST /p3-science/{number}/answers", scienceAnswers(logger))
+	handleScience(mux, renderer, logger)
 
 	mux.HandleFunc("GET /push-notifications", pushes.Page)
 	mux.HandleFunc("GET /sw.js", pushes.ServiceWorker)
@@ -82,30 +80,39 @@ func toolPage(renderer Renderer, logger *slog.Logger, name string) http.HandlerF
 	}
 }
 
-func scienceList(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+// handleScience adds the paper routes for every level, such as /p3-science.
+func handleScience(mux *http.ServeMux, renderer Renderer, logger *slog.Logger) {
+	for _, level := range science.Levels() {
+		mux.HandleFunc("GET "+level.Path(), scienceList(level, renderer, logger))
+		mux.HandleFunc("GET "+level.Path()+"/{number}", sciencePaper(level, renderer, logger))
+		mux.HandleFunc("POST "+level.Path()+"/{number}/answers", scienceAnswers(level, logger))
+	}
+}
+
+func scienceList(level science.Level, renderer Renderer, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if err := renderer.Render(w, "p3-science", science.Papers()); err != nil {
-			logger.Error("render template", "template", "p3-science", "error", err)
+		if err := renderer.Render(w, "science-list", level); err != nil {
+			logger.Error("render template", "template", "science-list", "error", err)
 		}
 	}
 }
 
-func sciencePaper(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+func sciencePaper(level science.Level, renderer Renderer, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		paper, ok := requestedPaper(r)
+		paper, ok := requestedPaper(level, r)
 		if !ok {
 			http.NotFound(w, r)
 			return
 		}
-		if err := renderer.Render(w, "p3-science-paper", paper); err != nil {
-			logger.Error("render template", "template", "p3-science-paper", "error", err)
+		if err := renderer.Render(w, "science-paper", paper); err != nil {
+			logger.Error("render template", "template", "science-paper", "error", err)
 		}
 	}
 }
 
-func scienceAnswers(logger *slog.Logger) http.HandlerFunc {
+func scienceAnswers(level science.Level, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		paper, ok := requestedPaper(r)
+		paper, ok := requestedPaper(level, r)
 		if !ok {
 			http.NotFound(w, r)
 			return
@@ -119,12 +126,12 @@ func scienceAnswers(logger *slog.Logger) http.HandlerFunc {
 }
 
 // requestedPaper finds the paper named by the {number} part of the URL.
-func requestedPaper(r *http.Request) (science.Paper, bool) {
+func requestedPaper(level science.Level, r *http.Request) (science.Paper, bool) {
 	number, err := strconv.Atoi(r.PathValue("number"))
 	if err != nil {
 		return science.Paper{}, false
 	}
-	return science.Find(number)
+	return level.Find(number)
 }
 
 func healthCheck(ping func(context.Context) error) http.HandlerFunc {

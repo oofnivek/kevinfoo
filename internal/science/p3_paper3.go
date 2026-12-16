@@ -1,7 +1,7 @@
 package science
 
-// paper3 is P3 Science Paper 3. Options are A to D in order.
-var paper3 = []Topic{
+// p3Paper3 is P3 Science Paper 3. Options are A to D in order.
+var p3Paper3 = []Topic{
 	{Name: "Living things", Questions: []Question{
 		{
 			Text:    "A potted plant was placed beside a window. After a week, its stem had bent towards the light. What does this show about living things?",

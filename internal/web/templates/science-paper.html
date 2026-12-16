@@ -1,4 +1,4 @@
-{{define "p3-science-paper"}}
+{{define "science-paper"}}
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,14 +9,14 @@
     <div class="container-ed">
         <header class="site-header">
             <a class="brand" href="/">Kevin / Tools</a>
-            <a class="back-link" href="/p3-science">&larr; All papers</a>
+            <a class="back-link" href="{{.Level.Path}}">&larr; All papers</a>
         </header>
 
         <main>
             <section class="page-head">
                 <h1>{{.Title}}</h1>
                 <p>
-                    Multiple-choice practice on Singapore Primary 3 Science topics. Choose A, B, C or D
+                    Multiple-choice practice on Singapore Primary {{.Level}} Science topics. Choose A, B, C or D
                     for each question, then check your answers. You can work offline, but
                     you need the internet to check.
                 </p>
@@ -122,7 +122,7 @@
         form.addEventListener("change", updateProgress);
 
         async function fetchAnswers() {
-            const response = await fetch("/p3-science/{{.Number}}/answers", { method: "POST", cache: "no-store" });
+            const response = await fetch("{{.Path}}/answers", { method: "POST", cache: "no-store" });
             if (!response.ok) throw new Error("status " + response.status);
             const answers = await response.json();
             if (answers.length !== items.length) throw new Error("the paper has changed");
