@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     {{template "editorial-head"}}
-    <title>P3 Science Paper</title>
+    <title>P3 Science Papers</title>
 </head>
 <body class="editorial">
     <div class="container-ed">
@@ -14,166 +14,24 @@
 
         <main>
             <section class="page-head">
-                <h1>P3 Science Paper</h1>
-                <p>
-                    Multiple-choice practice on Singapore Primary 3 Science topics. Choose A, B, C or D
-                    for each question, then check your answers. You can work offline, but
-                    you need the internet to check.
-                </p>
-                <p class="hint">Original practice questions, not an official MOE or school paper.</p>
+                <h1>P3 Science Papers</h1>
+                <p>Multiple-choice practice on Singapore Primary 3 Science topics. Choose a paper to start.</p>
             </section>
 
-            <noscript><p class="error">This page needs JavaScript to show the questions.</p></noscript>
-
-            <form id="paper" autocomplete="off">
-                <div id="questions"></div>
-                <section class="section">
-                    <h2>Finish</h2>
-                    <p id="progress"></p>
-                    <div class="mt-4 flex flex-wrap gap-4">
-                        <button id="check" type="submit">Check answers</button>
-                        <button id="reset" type="reset" class="secondary">Start again</button>
-                    </div>
-                    <p id="check-error" class="error hidden" role="alert"></p>
-                    <p id="score" class="success hidden" role="status" tabindex="-1"></p>
-                </section>
-            </form>
+            <ul class="tool-list">
+                {{range .}}
+                <li>
+                    <a class="tool-row" href="/p3-science/{{.Number}}">
+                        <span class="tool-num">{{printf "%02d" .Number}}</span>
+                        <span class="tool-name">{{.Title}}</span>
+                        <span class="tool-desc">{{.Count}} questions.</span>
+                        <span class="tool-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                {{end}}
+            </ul>
         </main>
     </div>
-
-    <script>
-        // The answers are not in this page. They are fetched when the paper is checked.
-        const PAPER = {{.}};
-
-        const LETTERS = ["A", "B", "C", "D"];
-        const form = document.getElementById("paper");
-        const score = document.getElementById("score");
-        const progress = document.getElementById("progress");
-        const checkButton = document.getElementById("check");
-        const resetButton = document.getElementById("reset");
-        const checkError = document.getElementById("check-error");
-        const items = [];
-
-        function el(tag, className, text) {
-            const node = document.createElement(tag);
-            if (className) node.className = className;
-            if (text) node.textContent = text;
-            return node;
-        }
-
-        function addQuestion(section, question) {
-            const number = items.length + 1;
-            const box = el("fieldset", "mcq");
-            box.append(el("legend", "", number + ". " + question.text));
-
-            const options = question.options.map(function (text, i) {
-                const label = el("label", "mcq-option");
-                const input = el("input");
-                input.type = "radio";
-                input.name = "q" + number;
-                input.value = LETTERS[i];
-                label.append(input, el("strong", "", LETTERS[i]), el("span", "", text));
-                box.append(label);
-                return { label: label, input: input };
-            });
-
-            const feedback = el("p", "mcq-feedback hidden");
-            box.append(feedback);
-            section.append(box);
-            items.push({ options: options, feedback: feedback });
-        }
-
-        function chosen(item) {
-            const option = item.options.find(function (o) { return o.input.checked; });
-            return option ? option.input.value : "";
-        }
-
-        function unanswered() {
-            return items.filter(function (item) { return !chosen(item); }).length;
-        }
-
-        function updateProgress() {
-            progress.textContent = (items.length - unanswered()) + " of " + items.length + " answered.";
-        }
-
-        function mark(item, key) {
-            const answer = key.answer;
-            const picked = chosen(item);
-            item.options.forEach(function (o) {
-                o.input.disabled = true;
-                const isAnswer = o.input.value === answer;
-                o.label.classList.toggle("is-correct", isAnswer && o.input.checked);
-                o.label.classList.toggle("is-missed", isAnswer && !o.input.checked);
-            });
-            const verdict = picked === answer ? "Correct. " : (picked ? "Not quite. " : "Not answered. ");
-            item.feedback.textContent = verdict + "Answer: " + answer + ". " + key.why;
-            item.feedback.classList.remove("hidden");
-            return picked === answer;
-        }
-
-        PAPER.forEach(function (group) {
-            const section = el("section", "section");
-            section.append(el("h2", "", group.name));
-            group.questions.forEach(function (question) { addQuestion(section, question); });
-            document.getElementById("questions").append(section);
-        });
-        updateProgress();
-
-        form.addEventListener("change", updateProgress);
-
-        async function fetchAnswers() {
-            const response = await fetch("/p3-science/answers", { method: "POST", cache: "no-store" });
-            if (!response.ok) throw new Error("status " + response.status);
-            const answers = await response.json();
-            if (answers.length !== items.length) throw new Error("the paper has changed");
-            return answers;
-        }
-
-        form.addEventListener("submit", async function (event) {
-            event.preventDefault();
-            checkError.classList.add("hidden");
-            if (unanswered() && !confirm(unanswered() + " not answered yet. Check answers anyway?")) return;
-
-            checkButton.disabled = true;
-            resetButton.disabled = true;
-            let answers;
-            try {
-                answers = await fetchAnswers();
-            } catch (err) {
-                checkError.textContent = "Could not get the answers. Turn on the internet and try again. " +
-                    "Your choices are still here, so do not refresh the page.";
-                checkError.classList.remove("hidden");
-                checkButton.disabled = false;
-                return;
-            } finally {
-                resetButton.disabled = false;
-            }
-
-            const missing = unanswered();
-            const correct = items.filter(function (item, i) { return mark(item, answers[i]); }).length;
-            const wrong = items.length - missing - correct;
-            score.textContent = correct + " correct, " + wrong + " wrong" +
-                (missing ? ", " + missing + " not answered" : "") + ". Scroll up to see the explanations.";
-            score.classList.remove("hidden");
-            score.focus();
-        });
-
-        form.addEventListener("reset", function () {
-            items.forEach(function (item) {
-                item.options.forEach(function (o) {
-                    o.input.disabled = false;
-                    o.label.classList.remove("is-correct", "is-missed");
-                });
-                item.feedback.classList.add("hidden");
-            });
-            score.classList.add("hidden");
-            checkError.classList.add("hidden");
-            checkButton.disabled = false;
-            // The inputs are only cleared after this event finishes.
-            setTimeout(updateProgress, 0);
-            window.scrollTo(0, 0);
-        });
-    </script>
 </body>
 </html>
 {{end}}

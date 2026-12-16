@@ -1,5 +1,7 @@
-// Package science holds the P3 Science practice paper and its answers.
+// Package science holds the P3 Science practice papers and their answers.
 package science
+
+import "fmt"
 
 // Topic is a group of questions on one subject.
 type Topic struct {
@@ -22,15 +24,51 @@ type Answer struct {
 	Why    string `json:"why"`
 }
 
-// Paper returns the questions, which are safe to send to the browser.
-func Paper() []Topic {
-	return paper
+// Paper is one practice paper. Number is also its place in the list and URL.
+type Paper struct {
+	Number int
+	Topics []Topic
 }
 
-// Answers returns the answers in the order the questions appear in Paper.
-func Answers() []Answer {
+// papers holds every paper in order. Add new papers to the end.
+var papers = []Paper{
+	{Number: 1, Topics: paper1},
+	{Number: 2, Topics: paper2},
+}
+
+// Papers returns every paper in order.
+func Papers() []Paper {
+	return papers
+}
+
+// Find returns the paper with the given number.
+func Find(number int) (Paper, bool) {
+	for _, p := range papers {
+		if p.Number == number {
+			return p, true
+		}
+	}
+	return Paper{}, false
+}
+
+// Title returns the name shown to the reader.
+func (p Paper) Title() string {
+	return fmt.Sprintf("P3 Science Paper %d", p.Number)
+}
+
+// Count returns how many questions the paper has.
+func (p Paper) Count() int {
+	n := 0
+	for _, topic := range p.Topics {
+		n += len(topic.Questions)
+	}
+	return n
+}
+
+// Answers returns the answers in the order the questions appear in Topics.
+func (p Paper) Answers() []Answer {
 	var answers []Answer
-	for _, topic := range paper {
+	for _, topic := range p.Topics {
 		for _, q := range topic.Questions {
 			answers = append(answers, Answer{Letter: q.answer, Why: q.why})
 		}

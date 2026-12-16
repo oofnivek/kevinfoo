@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"bookmarks/internal/bookmark"
 	"bookmarks/internal/push"
@@ -38,8 +39,9 @@ func NewMux(bookmarks *bookmark.Handler, pushes *push.Handler, auth AuthHandler,
 
 	mux.HandleFunc("GET /{$}", homePage(renderer, logger, authed))
 	mux.HandleFunc("GET /jwt-decoder", toolPage(renderer, logger, "jwt-decoder"))
-	mux.HandleFunc("GET /p3-science", sciencePage(renderer, logger))
-	mux.HandleFunc("POST /p3-science/answers", scienceAnswers(logger))
+	mux.HandleFunc("GET /p3-science", scienceList(renderer, logger))
+	mux.HandleFunc("GET /p3-science/{number}", sciencePaper(renderer, logger))
+	mux.HandleFunc("POST /p3-science/{number}/answers", scienceAnswers(logger))
 
 	mux.HandleFunc("GET /push-notifications", pushes.Page)
 	mux.HandleFunc("GET /sw.js", pushes.ServiceWorker)
@@ -80,22 +82,49 @@ func toolPage(renderer Renderer, logger *slog.Logger, name string) http.HandlerF
 	}
 }
 
-func sciencePage(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+func scienceList(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if err := renderer.Render(w, "p3-science", science.Paper()); err != nil {
+		if err := renderer.Render(w, "p3-science", science.Papers()); err != nil {
 			logger.Error("render template", "template", "p3-science", "error", err)
+		}
+	}
+}
+
+func sciencePaper(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		paper, ok := requestedPaper(r)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		if err := renderer.Render(w, "p3-science-paper", paper); err != nil {
+			logger.Error("render template", "template", "p3-science-paper", "error", err)
 		}
 	}
 }
 
 func scienceAnswers(logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		paper, ok := requestedPaper(r)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		if err := json.NewEncoder(w).Encode(science.Answers()); err != nil {
+		if err := json.NewEncoder(w).Encode(paper.Answers()); err != nil {
 			logger.Error("write science answers", "error", err)
 		}
 	}
+}
+
+// requestedPaper finds the paper named by the {number} part of the URL.
+func requestedPaper(r *http.Request) (science.Paper, bool) {
+	number, err := strconv.Atoi(r.PathValue("number"))
+	if err != nil {
+		return science.Paper{}, false
+	}
+	return science.Find(number)
 }
 
 func healthCheck(ping func(context.Context) error) http.HandlerFunc {
