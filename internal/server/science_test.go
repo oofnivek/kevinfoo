@@ -47,11 +47,24 @@ func allPapers() []science.Paper {
 	return papers
 }
 
+func TestScienceHomeLinksToEveryLevel(t *testing.T) {
+	rec := requestScience(t, "GET", "/science")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	for _, level := range science.Levels() {
+		body := rec.Body.String()
+		if !strings.Contains(body, fmt.Sprintf(`href="%s"`, level.Path())) || !strings.Contains(body, level.Title()) {
+			t.Errorf("the menu does not link to %s", level.Title())
+		}
+	}
+}
+
 func TestScienceListsLinkToTheirOwnPapers(t *testing.T) {
 	for _, level := range science.Levels() {
 		body := requestScience(t, "GET", level.Path()).Body.String()
 		for _, p := range allPapers() {
-			linked := strings.Contains(body, fmt.Sprintf(`href="%s"`, p.Path())) && strings.Contains(body, p.Title())
+			linked := strings.Contains(body, fmt.Sprintf(`href="%s"`, p.Path()))
 			if want := p.Level == level; linked != want {
 				t.Errorf("%s links to %s = %t, want %t", level.Path(), p.Title(), linked, want)
 			}

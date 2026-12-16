@@ -80,13 +80,23 @@ func toolPage(renderer Renderer, logger *slog.Logger, name string) http.HandlerF
 	}
 }
 
-// handleScience adds the paper routes for every level, such as /p3-science.
+// handleScience adds the menu of levels and the paper routes for every level,
+// such as /p3-science.
 func handleScience(mux *http.ServeMux, renderer Renderer, lock paperLock, rateLimit func(http.Handler) http.Handler, logger *slog.Logger) {
+	mux.HandleFunc("GET /science", scienceHome(renderer, logger))
 	for _, level := range science.Levels() {
 		mux.HandleFunc("GET "+level.Path(), scienceList(level, renderer, logger))
 		mux.HandleFunc("GET "+level.Path()+"/{number}", sciencePaper(level, renderer, lock, logger))
 		mux.Handle("POST "+level.Path()+"/{number}/unlock", rateLimit(scienceUnlock(level, renderer, lock, logger)))
 		mux.HandleFunc("POST "+level.Path()+"/{number}/answers", scienceAnswers(level, lock, logger))
+	}
+}
+
+func scienceHome(renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := renderer.Render(w, "science-home", science.Levels()); err != nil {
+			logger.Error("render template", "template", "science-home", "error", err)
+		}
 	}
 }
 

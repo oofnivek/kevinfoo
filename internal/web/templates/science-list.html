@@ -3,19 +3,19 @@
 <html lang="en">
 <head>
     {{template "editorial-head"}}
-    <title>P{{.}} Science Papers</title>
+    <title>{{.Title}} Science</title>
 </head>
 <body class="editorial">
     <div class="container-ed">
         <header class="site-header">
             <a class="brand" href="/">Kevin / Tools</a>
-            <a class="back-link" href="/">&larr; Home</a>
+            <a class="back-link" href="/science">&larr; Primary Science</a>
         </header>
 
         <main>
             <section class="page-head">
-                <h1>P{{.}} Science Papers</h1>
-                <p>Multiple-choice practice on Singapore Primary {{.}} Science topics. Choose a paper to start.</p>
+                <h1>{{.Title}}</h1>
+                <p>Multiple-choice practice on Singapore {{.Title}} Science topics. Choose a paper to start.</p>
             </section>
 
             <ul class="tool-list">
@@ -23,7 +23,7 @@
                 <li>
                     <a class="tool-row" href="{{.Path}}">
                         <span class="tool-num">{{printf "%02d" .Number}}</span>
-                        <span class="tool-name">{{.Title}}</span>
+                        <span class="tool-name">Paper {{.Number}}</span>
                         <span class="tool-desc">{{.Count}} questions.</span>
                         <span class="tool-arrow" aria-hidden="true">↗</span>
                     </a>

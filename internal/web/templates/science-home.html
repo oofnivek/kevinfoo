@@ -1,0 +1,38 @@
+{{define "science-home"}}
+<!doctype html>
+<html lang="en">
+<head>
+    {{template "editorial-head"}}
+    <title>Primary Science</title>
+</head>
+<body class="editorial">
+    <div class="container-ed">
+        <header class="site-header">
+            <a class="brand" href="/">Kevin / Tools</a>
+            <a class="back-link" href="/">&larr; Home</a>
+        </header>
+
+        <main>
+            <section class="page-head">
+                <h1>Primary Science</h1>
+                <p>Multiple-choice practice based on the Singapore MOE syllabus. Choose a level to start.</p>
+                <p class="hint">Original practice questions, not official MOE or school papers.</p>
+            </section>
+
+            <ul class="tool-list">
+                {{range .}}
+                <li>
+                    <a class="tool-row" href="{{.Path}}">
+                        <span class="tool-num">{{printf "%02d" .}}</span>
+                        <span class="tool-name">{{.Title}}</span>
+                        <span class="tool-desc">{{len .Papers}} papers.</span>
+                        <span class="tool-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                {{end}}
+            </ul>
+        </main>
+    </div>
+</body>
+</html>
+{{end}}

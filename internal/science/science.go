@@ -101,6 +101,11 @@ func (l Level) Path() string {
 	return fmt.Sprintf("/p%d-science", l)
 }
 
+// Title returns the level's name shown to the reader.
+func (l Level) Title() string {
+	return fmt.Sprintf("Primary %d", l)
+}
+
 // Papers returns the level's papers in order.
 func (l Level) Papers() []Paper {
 	var found []Paper
