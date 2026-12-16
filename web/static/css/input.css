@@ -397,8 +397,16 @@
     }
     .mcq-option input { flex: none; width: 20px; height: 20px; accent-color: var(--color-ink); }
     .mcq-option:has(input:disabled) { cursor: default; }
-    .mcq-option.is-correct { background: var(--color-accent); color: var(--color-on-accent); }
-    .mcq-option.is-wrong { border-color: var(--color-danger); color: var(--color-danger); }
+    /* Soft colours of its own, not the site theme. Text stays dark in dark mode too. */
+    .mcq-option:has(input:checked),
+    .mcq-option.is-correct,
+    .mcq-option.is-missed { color: #1f2937; }
+    .mcq-option:has(input:checked) { background: #e5e7eb; border-color: #9ca3af; }
+    .mcq-option:has(input:checked) input { accent-color: #4b5563; }
+    /* Chosen and right. */
+    .mcq-option.is-correct:has(input:checked) { background: #bfe8cb; border-color: #4f9d69; }
+    /* The right answer, when it was not the one chosen. */
+    .mcq-option.is-missed { background: #f9cfd5; border-color: #d27a88; }
     .mcq-feedback { margin: 12px 0 0; }
 
     /* Login */

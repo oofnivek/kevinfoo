@@ -101,8 +101,9 @@
             const picked = chosen(item);
             item.options.forEach(function (o) {
                 o.input.disabled = true;
-                o.label.classList.toggle("is-correct", o.input.value === answer);
-                o.label.classList.toggle("is-wrong", o.input.checked && picked !== answer);
+                const isAnswer = o.input.value === answer;
+                o.label.classList.toggle("is-correct", isAnswer && o.input.checked);
+                o.label.classList.toggle("is-missed", isAnswer && !o.input.checked);
             });
             const verdict = picked === answer ? "Correct. " : (picked ? "Not quite. " : "Not answered. ");
             item.feedback.textContent = verdict + "Answer: " + answer + ". " + key.why;
@@ -161,7 +162,7 @@
             items.forEach(function (item) {
                 item.options.forEach(function (o) {
                     o.input.disabled = false;
-                    o.label.classList.remove("is-correct", "is-wrong");
+                    o.label.classList.remove("is-correct", "is-missed");
                 });
                 item.feedback.classList.add("hidden");
             });
