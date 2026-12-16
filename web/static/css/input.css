@@ -377,6 +377,30 @@
         font-weight: 500;
     }
 
+    /* Multiple-choice questions */
+    .mcq { margin: 0 0 32px; max-width: 760px; }
+    .mcq legend { margin-bottom: 12px; font-size: 18px; font-weight: 600; }
+    .mcq-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+        margin-top: 8px;
+        padding: 8px 14px;
+        border: 2px solid var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 17px;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        cursor: pointer;
+    }
+    .mcq-option input { flex: none; width: 20px; height: 20px; accent-color: var(--color-ink); }
+    .mcq-option:has(input:disabled) { cursor: default; }
+    .mcq-option.is-correct { background: var(--color-accent); color: var(--color-on-accent); }
+    .mcq-option.is-wrong { border-color: var(--color-danger); color: var(--color-danger); }
+    .mcq-feedback { margin: 12px 0 0; }
+
     /* Login */
     .login-wrap {
         display: flex;

@@ -1,0 +1,214 @@
+{{define "p3-science"}}
+<!doctype html>
+<html lang="en">
+<head>
+    {{template "editorial-head"}}
+    <title>P3 Science Paper</title>
+</head>
+<body class="editorial">
+    <div class="container-ed">
+        <header class="site-header">
+            <a class="brand" href="/">Kevin / Tools</a>
+            <a class="back-link" href="/">&larr; Home</a>
+        </header>
+
+        <main>
+            <section class="page-head">
+                <h1>P3 Science Paper</h1>
+                <p>
+                    Multiple-choice practice on Singapore Primary 3 Science topics. Choose A, B, C or D
+                    for each question, then check your answers. Each question carries 2 marks.
+                </p>
+                <p class="hint">Original practice questions, not an official MOE or school paper.</p>
+            </section>
+
+            <noscript><p class="error">This page needs JavaScript to show the questions.</p></noscript>
+
+            <form id="paper" autocomplete="off">
+                <div id="questions"></div>
+                <section class="section">
+                    <h2>Finish</h2>
+                    <p id="progress"></p>
+                    <div class="mt-4 flex flex-wrap gap-4">
+                        <button id="check" type="submit">Check answers</button>
+                        <button type="reset" class="secondary">Start again</button>
+                    </div>
+                    <p id="score" class="success hidden" role="status" tabindex="-1"></p>
+                </section>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // Each question: q = text, o = options A-D in order, a = correct letter, why = explanation.
+        const PAPER = [
+            { topic: "Living things", questions: [
+                { q: "Which one of these is a living thing?", o: ["Toy robot", "Mushroom", "Cloud", "River"], a: "B",
+                  why: "A mushroom is a fungus. It grows, reproduces and needs food, air and water." },
+                { q: "Which statement is true of all living things?", o: ["They can walk.", "They have legs.", "They make their own food.", "They need air, food and water to stay alive."], a: "D",
+                  why: "Plants cannot walk and animals cannot make their own food, but all of them need air, food and water." },
+                { q: "An animal has hair on its body and feeds its young with milk. Which group does it belong to?", o: ["Mammals", "Birds", "Fish", "Reptiles"], a: "A",
+                  why: "Mammals have hair or fur and feed their young with milk." },
+                { q: "An animal has six legs and three main body parts. Which group does it belong to?", o: ["Fish", "Reptiles", "Insects", "Birds"], a: "C",
+                  why: "Insects have six legs and three body parts: head, thorax and abdomen." },
+                { q: "Which characteristic do all birds have?", o: ["They can fly.", "They can swim.", "They have feathers.", "They eat only seeds."], a: "C",
+                  why: "All birds have feathers. Some birds, such as ostriches and penguins, cannot fly." },
+                { q: "Mould is growing on a slice of bread. Which statement about the mould is true?", o: ["It is a non-living thing.", "It gets its food from the bread.", "It makes its own food.", "It is a flowering plant."], a: "B",
+                  why: "Mould is a fungus. Fungi cannot make their own food, so the mould feeds on the bread." },
+                { q: "Which statement about bacteria is true?", o: ["They are living things too small to see with our eyes alone.", "They are tiny insects.", "All of them are harmful.", "They are non-living things."], a: "A",
+                  why: "Bacteria are living things seen only with a microscope. Some are useful, such as those used to make yoghurt." }
+            ]},
+            { topic: "Materials", questions: [
+                { q: "Which properties should the material for a raincoat have?", o: ["Stiff and absorbent", "Stiff and waterproof", "Flexible and absorbent", "Flexible and waterproof"], a: "D",
+                  why: "A raincoat must keep water out and bend easily as the wearer moves." },
+                { q: "Clear glass is used for windows mainly because it", o: ["bends easily", "allows most light to pass through", "absorbs water", "floats on water"], a: "B",
+                  why: "Clear glass is transparent, so we can see through it." },
+                { q: "Weights were hung on four strips of the same size until each strip broke. P broke at 4 kg, Q at 6 kg, R at 9 kg and S at 2 kg. Which strip is the strongest?", o: ["P", "Q", "R", "S"], a: "C",
+                  why: "R held the greatest weight before breaking, so it is the strongest." },
+                { q: "Mei wants to find out which type of cloth absorbs the most water. What should she keep the same for a fair test?", o: ["Only the colour of the cloths", "The type of cloth", "The amount of water absorbed", "The size of the cloths and the time they are in the water"], a: "D",
+                  why: "Only the type of cloth should change. The amount of water absorbed is what she measures." },
+                { q: "Which object will float on water?", o: ["Wooden ice-cream stick", "Steel key", "Glass marble", "Metal spoon"], a: "A",
+                  why: "The wooden stick floats. The key, marble and spoon sink." },
+                { q: "Why are the blades of scissors made of metal instead of rubber?", o: ["Metal is flexible.", "Metal is hard and strong.", "Metal absorbs water.", "Metal is transparent."], a: "B",
+                  why: "Blades must be hard and strong to keep a sharp edge and cut. Rubber is too soft." },
+                { q: "Which item is made from a material that comes from plants?", o: ["Cotton shirt", "Woollen scarf", "Steel fork", "Glass bottle"], a: "A",
+                  why: "Cotton comes from the cotton plant. Wool comes from animals such as sheep." }
+            ]},
+            { topic: "Life cycles", questions: [
+                { q: "What is the correct order of the stages in a butterfly's life cycle?", o: ["Egg, pupa, larva, adult", "Egg, adult, larva, pupa", "Egg, larva, pupa, adult", "Egg, nymph, pupa, adult"], a: "C",
+                  why: "The egg hatches into a larva (caterpillar), which becomes a pupa and then an adult." },
+                { q: "Which animal has a three-stage life cycle?", o: ["Butterfly", "Mealworm beetle", "Mosquito", "Grasshopper"], a: "D",
+                  why: "A grasshopper has the stages egg, nymph and adult. The others also have a pupa stage." },
+                { q: "Which statement about a newly hatched tadpole is true?", o: ["It looks like an adult frog.", "It lives in water and has a tail.", "It lives on land.", "It has wings."], a: "B",
+                  why: "A tadpole lives in water and uses its tail to swim. It looks different from the adult frog." },
+                { q: "What is the correct order of the stages in the life cycle of a flowering plant?", o: ["Seed, young plant, adult plant", "Adult plant, young plant, seed", "Young plant, seed, adult plant", "Seed, adult plant, young plant"], a: "A",
+                  why: "A seed grows into a young plant and then an adult plant, which produces new seeds." },
+                { q: "What do most seeds need in order to germinate?", o: ["Light and soil only", "Water and soil only", "Air and light only", "Air, water and warmth"], a: "D",
+                  why: "Seeds need air, water and warmth. Most can germinate without soil or light." },
+                { q: "What happens at the pupa stage of a butterfly?", o: ["It lays eggs.", "It does not feed, and its body changes.", "It eats many leaves.", "It flies from flower to flower."], a: "B",
+                  why: "The pupa does not feed. Inside the pupal case, its body changes into an adult butterfly." },
+                { q: "Which animal's young looks most like its adult?", o: ["Butterfly", "Frog", "Cockroach", "Mosquito"], a: "C",
+                  why: "A cockroach nymph looks like a small adult without wings. The other young look very different." }
+            ]},
+            { topic: "Magnets", questions: [
+                { q: "Which object will be attracted by a magnet?", o: ["Iron nail", "Rubber band", "Plastic ruler", "Wooden pencil"], a: "A",
+                  why: "Iron is a magnetic material. Rubber, plastic and wood are not." },
+                { q: "Two bar magnets are brought close together. When will they repel each other?", o: ["When a north pole faces a south pole", "When a south pole faces a north pole", "Always", "When a north pole faces a north pole"], a: "D",
+                  why: "Like poles repel and unlike poles attract." },
+                { q: "A bar magnet is placed into a box of paper clips. Where will most of the clips stick?", o: ["At the middle only", "At the north pole only", "At both ends", "Evenly along the magnet"], a: "C",
+                  why: "The poles are at the two ends, where the pull of the magnet is strongest." },
+                { q: "A bar magnet hangs freely from a string, away from other magnets. How will it come to rest?", o: ["Pointing up and down", "Pointing north and south", "Pointing east and west", "It will never stop turning"], a: "B",
+                  why: "A freely hanging magnet rests in a north-south direction. A compass works this way." },
+                { q: "Which action can cause a magnet to lose its magnetism?", o: ["Keeping it in a wooden drawer", "Wrapping it in paper", "Putting it in water for a few seconds", "Dropping it on the floor many times"], a: "D",
+                  why: "Dropping, hammering or strongly heating a magnet can weaken it." },
+                { q: "Four magnets were used to pick up identical paper clips. P picked up 5, Q picked up 12, R picked up 8 and S picked up 3. Which magnet is the strongest?", o: ["P", "Q", "R", "S"], a: "B",
+                  why: "Q picked up the most paper clips, so it is the strongest." },
+                { q: "One end of bar X is repelled by a magnet. What does this tell us about bar X?", o: ["It is made of wood.", "It is not magnetic.", "It is a magnet.", "It is made of copper."], a: "C",
+                  why: "Only two magnets can repel each other. A magnetic material that is not a magnet is only attracted." }
+            ]}
+        ];
+
+        const LETTERS = ["A", "B", "C", "D"];
+        const MARKS = 2;
+        const form = document.getElementById("paper");
+        const score = document.getElementById("score");
+        const progress = document.getElementById("progress");
+        const checkButton = document.getElementById("check");
+        const items = [];
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text) node.textContent = text;
+            return node;
+        }
+
+        function addQuestion(section, question) {
+            const number = items.length + 1;
+            const box = el("fieldset", "mcq");
+            box.append(el("legend", "", number + ". " + question.q));
+
+            const options = question.o.map(function (text, i) {
+                const label = el("label", "mcq-option");
+                const input = el("input");
+                input.type = "radio";
+                input.name = "q" + number;
+                input.value = LETTERS[i];
+                label.append(input, el("strong", "", LETTERS[i]), el("span", "", text));
+                box.append(label);
+                return { label: label, input: input };
+            });
+
+            const feedback = el("p", "mcq-feedback hidden");
+            box.append(feedback);
+            section.append(box);
+            items.push({ question: question, options: options, feedback: feedback });
+        }
+
+        function chosen(item) {
+            const option = item.options.find(function (o) { return o.input.checked; });
+            return option ? option.input.value : "";
+        }
+
+        function unanswered() {
+            return items.filter(function (item) { return !chosen(item); }).length;
+        }
+
+        function updateProgress() {
+            progress.textContent = (items.length - unanswered()) + " of " + items.length + " answered.";
+        }
+
+        function mark(item) {
+            const answer = item.question.a;
+            const picked = chosen(item);
+            item.options.forEach(function (o) {
+                o.input.disabled = true;
+                o.label.classList.toggle("is-correct", o.input.value === answer);
+                o.label.classList.toggle("is-wrong", o.input.checked && picked !== answer);
+            });
+            const verdict = picked === answer ? "Correct. " : (picked ? "Not quite. " : "Not answered. ");
+            item.feedback.textContent = verdict + "Answer: " + answer + ". " + item.question.why;
+            item.feedback.classList.remove("hidden");
+            return picked === answer;
+        }
+
+        PAPER.forEach(function (group) {
+            const section = el("section", "section");
+            section.append(el("h2", "", group.topic));
+            group.questions.forEach(function (question) { addQuestion(section, question); });
+            document.getElementById("questions").append(section);
+        });
+        updateProgress();
+
+        form.addEventListener("change", updateProgress);
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const missing = unanswered();
+            if (missing && !confirm(missing + " not answered yet. Check answers anyway?")) return;
+            const correct = items.filter(mark).length;
+            score.textContent = "You got " + correct + " out of " + items.length + " correct: " +
+                correct * MARKS + " / " + items.length * MARKS + " marks. Scroll up to see the explanations.";
+            score.classList.remove("hidden");
+            checkButton.disabled = true;
+            score.focus();
+        });
+
+        form.addEventListener("reset", function () {
+            items.forEach(function (item) {
+                item.options.forEach(function (o) {
+                    o.input.disabled = false;
+                    o.label.classList.remove("is-correct", "is-wrong");
+                });
+                item.feedback.classList.add("hidden");
+            });
+            score.classList.add("hidden");
+            checkButton.disabled = false;
+            // The inputs are only cleared after this event finishes.
+            setTimeout(updateProgress, 0);
+            window.scrollTo(0, 0);
+        });
+    </script>
+</body>
+</html>
+{{end}}
