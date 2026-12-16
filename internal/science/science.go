@@ -34,6 +34,8 @@ type Paper struct {
 var papers = []Paper{
 	{Number: 1, Topics: paper1},
 	{Number: 2, Topics: paper2},
+	{Number: 3, Topics: paper3},
+	{Number: 4, Topics: paper4},
 }
 
 // Papers returns every paper in order.

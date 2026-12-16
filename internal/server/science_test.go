@@ -58,6 +58,8 @@ func TestSciencePaperAnswers(t *testing.T) {
 	want := map[int]string{
 		1: "BDACBADCDABACDBADBCADCBDC",
 		2: "CBADCBDACBDABADCBADCABDCA",
+		3: "BDACABDCBDACADBCCBADBCDAB",
+		4: "CADBCBADCABCDABDACBCDBADA",
 	}
 	for _, p := range science.Papers() {
 		rec := requestScience(t, "POST", fmt.Sprintf("/p3-science/%d/answers", p.Number))
