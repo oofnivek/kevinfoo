@@ -123,6 +123,7 @@
 
         async function fetchAnswers() {
             const response = await fetch("{{.Path}}/answers", { method: "POST", cache: "no-store" });
+            if (response.status === 403) throw new Error("locked");
             if (!response.ok) throw new Error("status " + response.status);
             const answers = await response.json();
             if (answers.length !== items.length) throw new Error("the paper has changed");
@@ -140,8 +141,10 @@
             try {
                 answers = await fetchAnswers();
             } catch (err) {
-                checkError.textContent = "Could not get the answers. Turn on the internet and try again. " +
-                    "Your choices are still here, so do not refresh the page.";
+                const problem = err.message === "locked"
+                    ? "This paper is locked again. Open it in a new tab, enter its password, then come back here and try again. "
+                    : "Could not get the answers. Turn on the internet and try again. ";
+                checkError.textContent = problem + "Your choices are still here, so do not refresh the page.";
                 checkError.classList.remove("hidden");
                 checkButton.disabled = false;
                 return;

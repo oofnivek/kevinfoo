@@ -26,7 +26,7 @@ type AuthHandler interface {
 	Logout(w http.ResponseWriter, r *http.Request)
 }
 
-func NewMux(bookmarks *bookmark.Handler, pushes *push.Handler, auth AuthHandler, protect, rateLimit func(http.Handler) http.Handler, authed func(*http.Request) bool, renderer Renderer, ping func(context.Context) error, staticDir string, logger *slog.Logger) *http.ServeMux {
+func NewMux(bookmarks *bookmark.Handler, pushes *push.Handler, auth AuthHandler, protect, rateLimit func(http.Handler) http.Handler, authed func(*http.Request) bool, renderer Renderer, ping func(context.Context) error, staticDir, secret string, logger *slog.Logger) *http.ServeMux {
 	mux := http.NewServeMux()
 
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(staticDir))))
@@ -39,7 +39,7 @@ func NewMux(bookmarks *bookmark.Handler, pushes *push.Handler, auth AuthHandler,
 
 	mux.HandleFunc("GET /{$}", homePage(renderer, logger, authed))
 	mux.HandleFunc("GET /jwt-decoder", toolPage(renderer, logger, "jwt-decoder"))
-	handleScience(mux, renderer, logger)
+	handleScience(mux, renderer, paperLock{secret: secret}, rateLimit, logger)
 
 	mux.HandleFunc("GET /push-notifications", pushes.Page)
 	mux.HandleFunc("GET /sw.js", pushes.ServiceWorker)
@@ -81,11 +81,12 @@ func toolPage(renderer Renderer, logger *slog.Logger, name string) http.HandlerF
 }
 
 // handleScience adds the paper routes for every level, such as /p3-science.
-func handleScience(mux *http.ServeMux, renderer Renderer, logger *slog.Logger) {
+func handleScience(mux *http.ServeMux, renderer Renderer, lock paperLock, rateLimit func(http.Handler) http.Handler, logger *slog.Logger) {
 	for _, level := range science.Levels() {
 		mux.HandleFunc("GET "+level.Path(), scienceList(level, renderer, logger))
-		mux.HandleFunc("GET "+level.Path()+"/{number}", sciencePaper(level, renderer, logger))
-		mux.HandleFunc("POST "+level.Path()+"/{number}/answers", scienceAnswers(level, logger))
+		mux.HandleFunc("GET "+level.Path()+"/{number}", sciencePaper(level, renderer, lock, logger))
+		mux.Handle("POST "+level.Path()+"/{number}/unlock", rateLimit(scienceUnlock(level, renderer, lock, logger)))
+		mux.HandleFunc("POST "+level.Path()+"/{number}/answers", scienceAnswers(level, lock, logger))
 	}
 }
 
@@ -97,11 +98,17 @@ func scienceList(level science.Level, renderer Renderer, logger *slog.Logger) ht
 	}
 }
 
-func sciencePaper(level science.Level, renderer Renderer, logger *slog.Logger) http.HandlerFunc {
+func sciencePaper(level science.Level, renderer Renderer, lock paperLock, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		paper, ok := requestedPaper(level, r)
 		if !ok {
 			http.NotFound(w, r)
+			return
+		}
+		// Always ask the server, so that a locked paper is not shown from a cache.
+		w.Header().Set("Cache-Control", "no-cache")
+		if !lock.unlocked(r, paper) {
+			renderLock(w, renderer, logger, paper, "")
 			return
 		}
 		if err := renderer.Render(w, "science-paper", paper); err != nil {
@@ -110,11 +117,40 @@ func sciencePaper(level science.Level, renderer Renderer, logger *slog.Logger) h
 	}
 }
 
-func scienceAnswers(level science.Level, logger *slog.Logger) http.HandlerFunc {
+func scienceUnlock(level science.Level, renderer Renderer, lock paperLock, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		paper, ok := requestedPaper(level, r)
 		if !ok {
 			http.NotFound(w, r)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 4096)
+		if !paper.CheckPassword(r.PostFormValue("password")) {
+			w.WriteHeader(http.StatusUnauthorized)
+			renderLock(w, renderer, logger, paper, "That password is not right for this paper. Please try again.")
+			return
+		}
+		lock.unlock(w, r, paper)
+		http.Redirect(w, r, paper.Path(), http.StatusSeeOther)
+	}
+}
+
+func renderLock(w http.ResponseWriter, renderer Renderer, logger *slog.Logger, paper science.Paper, message string) {
+	data := map[string]any{"Paper": paper, "Error": message}
+	if err := renderer.Render(w, "science-lock", data); err != nil {
+		logger.Error("render template", "template", "science-lock", "error", err)
+	}
+}
+
+func scienceAnswers(level science.Level, lock paperLock, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		paper, ok := requestedPaper(level, r)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		if !lock.unlocked(r, paper) {
+			http.Error(w, "this paper is locked", http.StatusForbidden)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")

@@ -29,6 +29,9 @@ type Paper struct {
 	Level  Level
 	Number int
 	Topics []Topic
+
+	// passwordHash comes from cmd/paperpassword.
+	passwordHash string
 }
 
 // Level is a primary school year, such as 3 for Primary 3.
@@ -36,11 +39,16 @@ type Level int
 
 // papers holds every paper, in order within each level. Add new papers here.
 var papers = []Paper{
-	{Level: 3, Number: 1, Topics: p3Paper1},
-	{Level: 3, Number: 2, Topics: p3Paper2},
-	{Level: 3, Number: 3, Topics: p3Paper3},
-	{Level: 3, Number: 4, Topics: p3Paper4},
-	{Level: 4, Number: 1, Topics: p4Paper1},
+	{Level: 3, Number: 1, Topics: p3Paper1,
+		passwordHash: "b1096502f728be7de7c411fc34a6576081dcdf62f46e4c6974bd661d71ee8b4b"},
+	{Level: 3, Number: 2, Topics: p3Paper2,
+		passwordHash: "a2b2e40abce340d24cbb4ccaaad31aea4c1fc7188b7ed72c08b78aa7bf13bf7d"},
+	{Level: 3, Number: 3, Topics: p3Paper3,
+		passwordHash: "8af2056f2ef620d62501569c705c9ec894c08b70fa0dd11fe78629e011242559"},
+	{Level: 3, Number: 4, Topics: p3Paper4,
+		passwordHash: "f7cd029d97a2d96a0a7b33f5db8eca8d4d88db175c7e23736ffc69231e317443"},
+	{Level: 4, Number: 1, Topics: p4Paper1,
+		passwordHash: "ee825fb480b0cdecf003f30cc41378262a1e28b7fdcc94c1846eb1deb6693566"},
 }
 
 // Levels returns every level that has papers.

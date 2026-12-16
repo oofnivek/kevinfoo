@@ -1,0 +1,39 @@
+{{define "science-lock"}}
+<!doctype html>
+<html lang="en">
+<head>
+    {{template "editorial-head"}}
+    <title>{{.Paper.Title}}</title>
+</head>
+<body class="editorial">
+    <div class="container-ed">
+        <header class="site-header">
+            <a class="brand" href="/">Kevin / Tools</a>
+            <a class="back-link" href="{{.Paper.Level.Path}}">&larr; All papers</a>
+        </header>
+
+        <main class="login-wrap">
+            <h1>{{.Paper.Title}}</h1>
+
+            <form class="form" method="post" action="{{.Paper.Path}}/unlock" autocomplete="off">
+                <p>This paper is locked. Ask your parent for its password to start.</p>
+
+                {{if .Error}}
+                    <p class="error" role="alert">{{.Error}}</p>
+                {{end}}
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="text" maxlength="6" autocomplete="off"
+                           autocapitalize="characters" spellcheck="false" required autofocus>
+                </div>
+
+                <div>
+                    <button type="submit">Open paper</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
+{{end}}

@@ -86,7 +86,7 @@ func run(logger *slog.Logger) error {
 	// Public push endpoints are limited to one request per second per IP.
 	pushLimiter := ratelimit.New(time.Second)
 
-	mux := server.NewMux(handler, pushHandler, authHandler, session.Middleware, pushLimiter.Middleware, session.Valid, renderer, ping, "web/static", logger)
+	mux := server.NewMux(handler, pushHandler, authHandler, session.Middleware, pushLimiter.Middleware, session.Valid, renderer, ping, "web/static", sessionSecret, logger)
 
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,

@@ -43,3 +43,30 @@ func TestPapersAreWellFormed(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryPaperHasItsOwnPassword(t *testing.T) {
+	seen := map[string]bool{}
+	for _, p := range papers {
+		if len(p.passwordHash) != 64 || seen[p.passwordHash] {
+			t.Errorf("%s needs its own hash from cmd/paperpassword", p.Title())
+		}
+		seen[p.passwordHash] = true
+	}
+}
+
+func TestCheckPassword(t *testing.T) {
+	p := Paper{Level: 3, Number: 1}
+	if p.CheckPassword("") {
+		t.Error("a paper without a hash can be opened")
+	}
+	hash, err := HashPassword(p.Path(), "ABC234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.passwordHash = hash
+	for password, want := range map[string]bool{"ABC234": true, " abc234 ": true, "ABC235": false, "": false} {
+		if got := p.CheckPassword(password); got != want {
+			t.Errorf("CheckPassword(%q) = %t, want %t", password, got, want)
+		}
+	}
+}
