@@ -125,7 +125,7 @@ func scienceUnlock(level science.Level, renderer Renderer, lock paperLock, logge
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 4096)
-		if !paper.CheckPassword(r.PostFormValue("password")) {
+		if !paper.Open() && !paper.CheckPassword(r.PostFormValue("password")) {
 			w.WriteHeader(http.StatusUnauthorized)
 			renderLock(w, renderer, logger, paper, "That password is not right for this paper. Please try again.")
 			return

@@ -44,9 +44,15 @@ func TestPapersAreWellFormed(t *testing.T) {
 	}
 }
 
-func TestEveryPaperHasItsOwnPassword(t *testing.T) {
+func TestEveryLockedPaperHasItsOwnPassword(t *testing.T) {
 	seen := map[string]bool{}
 	for _, p := range papers {
+		if p.Open() {
+			if p.passwordHash != "" {
+				t.Errorf("%s is open but has a password", p.Title())
+			}
+			continue
+		}
 		if len(p.passwordHash) != 64 || seen[p.passwordHash] {
 			t.Errorf("%s needs its own hash from cmd/paperpassword", p.Title())
 		}

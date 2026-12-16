@@ -32,6 +32,9 @@ type Paper struct {
 
 	// passwordHash comes from cmd/paperpassword.
 	passwordHash string
+	// open papers need no password. It is set on purpose, so that a paper whose
+	// hash was forgotten stays locked.
+	open bool
 }
 
 // Level is a primary school year, such as 3 for Primary 3.
@@ -39,8 +42,7 @@ type Level int
 
 // papers holds every paper, in order within each level. Add new papers here.
 var papers = []Paper{
-	{Level: 3, Number: 1, Topics: p3Paper1,
-		passwordHash: "b1096502f728be7de7c411fc34a6576081dcdf62f46e4c6974bd661d71ee8b4b"},
+	{Level: 3, Number: 1, Topics: p3Paper1, open: true},
 	{Level: 3, Number: 2, Topics: p3Paper2,
 		passwordHash: "a2b2e40abce340d24cbb4ccaaad31aea4c1fc7188b7ed72c08b78aa7bf13bf7d"},
 	{Level: 3, Number: 3, Topics: p3Paper3,
@@ -90,6 +92,11 @@ func (p Paper) Path() string {
 // Title returns the name shown to the reader.
 func (p Paper) Title() string {
 	return fmt.Sprintf("P%d Science Paper %d", p.Level, p.Number)
+}
+
+// Open reports whether anyone can read the paper without a password.
+func (p Paper) Open() bool {
+	return p.open
 }
 
 // Count returns how many questions the paper has.

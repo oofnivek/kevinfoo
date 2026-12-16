@@ -111,9 +111,30 @@ func TestUnknownSciencePaper(t *testing.T) {
 	}
 }
 
+func TestOnlyP3Paper1IsOpen(t *testing.T) {
+	for _, p := range allPapers() {
+		if want := p.Path() == "/p3-science/1"; p.Open() != want {
+			t.Errorf("%s open = %t, want %t", p.Title(), p.Open(), want)
+		}
+	}
+}
+
+func TestOpenPaperNeedsNoPassword(t *testing.T) {
+	body := requestScience(t, "GET", "/p3-science/1").Body.String()
+	if !strings.Contains(body, allPapers()[0].Topics[0].Questions[0].Text) {
+		t.Error("the open paper does not show its questions")
+	}
+	if code := requestScience(t, "POST", "/p3-science/1/answers").Code; code != http.StatusOK {
+		t.Errorf("answers = %d, want 200", code)
+	}
+}
+
 func TestLockedPapersShowNeitherQuestionsNorAnswers(t *testing.T) {
 	papers := allPapers()
 	for i, p := range papers {
+		if p.Open() {
+			continue
+		}
 		other := papers[(i+1)%len(papers)]
 		for name, unlocked := range map[string][]science.Paper{"no password": nil, "another paper's password": {other}} {
 			body := requestScience(t, "GET", p.Path(), unlocked...).Body.String()
@@ -128,14 +149,14 @@ func TestLockedPapersShowNeitherQuestionsNorAnswers(t *testing.T) {
 }
 
 func TestUnlockRejectsWrongPassword(t *testing.T) {
-	rec := requestScience(t, "POST", "/p3-science/1/unlock")
+	rec := requestScience(t, "POST", "/p3-science/2/unlock")
 	if rec.Code != http.StatusUnauthorized || len(rec.Result().Cookies()) != 0 {
 		t.Errorf("status = %d with %d cookies, want 401 and none", rec.Code, len(rec.Result().Cookies()))
 	}
 }
 
 func TestPaperCookieCannotBeExtendedOrReusedAfterExpiry(t *testing.T) {
-	p := allPapers()[0]
+	p := allPapers()[1] // the first paper is open
 	expired := strconv.FormatInt(time.Now().Add(-time.Minute).Unix(), 10)
 	later := strconv.FormatInt(time.Now().Add(time.Hour).Unix(), 10)
 	for name, value := range map[string]string{

@@ -42,6 +42,9 @@ func (l paperLock) unlock(w http.ResponseWriter, r *http.Request, paper science.
 
 // unlocked reports whether this browser may open the paper.
 func (l paperLock) unlocked(r *http.Request, paper science.Paper) bool {
+	if paper.Open() {
+		return true
+	}
 	c, err := r.Cookie(paperCookie)
 	if err != nil {
 		return false
