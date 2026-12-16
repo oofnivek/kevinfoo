@@ -2,87 +2,72 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{template "editorial-head"}}
     <title>JWT Decoder</title>
-    <link rel="stylesheet" href="/static/css/output.css">
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-    <div class="mx-auto max-w-3xl px-4 py-10">
-        <a href="/" class="mb-4 inline-block text-sm text-slate-500 hover:underline">&larr; Home</a>
+<body class="editorial">
+    <div class="container-ed">
+        <header class="site-header">
+            <a class="brand" href="/">Kevin / Tools</a>
+            <a class="back-link" href="/">&larr; Home</a>
+        </header>
 
-        <h1 class="text-2xl font-semibold tracking-tight">JWT Decoder</h1>
-        <p class="mt-2 text-sm text-slate-600">
-            Decode, edit, and re-sign a JWT entirely in your browser. Nothing is sent to a server.
-            Only HMAC (HS256/HS384/HS512) signing is supported.
-        </p>
+        <main>
+            <section class="page-head">
+                <h1>JWT Decoder</h1>
+                <p>
+                    Decode, edit, and re-sign a JWT entirely in your browser. Nothing is sent to a server.
+                    Only HMAC (HS256/HS384/HS512) signing is supported.
+                </p>
+            </section>
 
-        <textarea
-            id="jwt-input"
-            rows="4"
-            placeholder="Paste a JWT here..."
-            class="mt-6 w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs focus:border-slate-500 focus:outline-none"
-        ></textarea>
-
-        <div class="mt-6 grid gap-4 sm:grid-cols-2">
-            <div>
-                <h2 class="mb-1 text-xs font-medium text-slate-600">Header</h2>
-                <textarea
-                    id="jwt-header"
-                    rows="6"
-                    class="w-full whitespace-pre rounded-md border border-slate-200 bg-white p-3 font-mono text-xs focus:border-slate-500 focus:outline-none"
-                ></textarea>
-            </div>
-            <div>
-                <h2 class="mb-1 text-xs font-medium text-slate-600">Payload</h2>
-                <textarea
-                    id="jwt-payload"
-                    rows="6"
-                    class="w-full whitespace-pre rounded-md border border-slate-200 bg-white p-3 font-mono text-xs focus:border-slate-500 focus:outline-none"
-                ></textarea>
-            </div>
-        </div>
-
-        <p id="jwt-error" class="mt-3 hidden rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
-
-        <div class="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <h2 class="mb-3 text-sm font-medium text-slate-900">Sign</h2>
-            <div class="flex flex-wrap items-end gap-3">
-                <div>
-                    <label class="block text-xs font-medium text-slate-600" for="jwt-alg">Algorithm</label>
-                    <select id="jwt-alg" class="mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none">
-                        <option value="HS256">HS256</option>
-                        <option value="HS384">HS384</option>
-                        <option value="HS512">HS512</option>
-                    </select>
+            <section class="section">
+                <h2>Token</h2>
+                <div class="field">
+                    <label for="jwt-input">Encoded JWT</label>
+                    <textarea id="jwt-input" rows="4" placeholder="Paste a JWT here..."></textarea>
                 </div>
-                <div class="flex-1">
-                    <label class="block text-xs font-medium text-slate-600" for="jwt-secret">Secret</label>
-                    <input
-                        id="jwt-secret"
-                        type="text"
-                        autocomplete="off"
-                        placeholder="your-256-bit-secret"
-                        class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-                    >
-                </div>
-                <button
-                    id="jwt-sign"
-                    type="button"
-                    class="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
-                >
-                    Sign
-                </button>
-            </div>
 
-            <textarea
-                id="jwt-output"
-                rows="3"
-                readonly
-                placeholder="Signed token will appear here..."
-                class="mt-4 w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs focus:outline-none"
-            ></textarea>
-        </div>
+                <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                    <div class="field">
+                        <label for="jwt-header">Header</label>
+                        <textarea id="jwt-header" rows="8" class="whitespace-pre"></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="jwt-payload">Payload</label>
+                        <textarea id="jwt-payload" rows="8" class="whitespace-pre"></textarea>
+                    </div>
+                </div>
+
+                <p id="jwt-error" class="error hidden"></p>
+            </section>
+
+            <section class="section">
+                <h2>Sign</h2>
+                <div class="flex flex-wrap items-end gap-4">
+                    <div class="field w-40">
+                        <label for="jwt-alg">Algorithm</label>
+                        <select id="jwt-alg">
+                            <option value="HS256">HS256</option>
+                            <option value="HS384">HS384</option>
+                            <option value="HS512">HS512</option>
+                        </select>
+                    </div>
+                    <div class="field min-w-60 flex-1">
+                        <label for="jwt-secret">Secret</label>
+                        <input id="jwt-secret" type="text" autocomplete="off" placeholder="your-256-bit-secret">
+                    </div>
+                    <button id="jwt-sign" type="button" class="min-h-12">Sign</button>
+                </div>
+
+                <div class="field mt-6">
+                    <label for="jwt-output">Signed token</label>
+                    <textarea id="jwt-output" rows="3" readonly placeholder="Signed token will appear here..."></textarea>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">Runs locally in your browser.</footer>
     </div>
 
     <script>

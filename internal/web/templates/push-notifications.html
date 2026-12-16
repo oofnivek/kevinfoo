@@ -2,163 +2,114 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{template "editorial-head"}}
     <title>Push Notifications</title>
     <link rel="manifest" href="/push/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/push/static/icon-180.png">
-    <meta name="theme-color" content="#0f172a">
-    <link rel="stylesheet" href="/static/css/output.css">
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
-    <div class="mx-auto max-w-3xl px-4 py-10">
-        <a href="/" class="mb-4 inline-block text-sm text-slate-500 hover:underline">&larr; Home</a>
+<body class="editorial">
+    <div class="container-ed">
+        <header class="site-header">
+            <a class="brand" href="/">Kevin / Tools</a>
+            <a class="back-link" href="/">&larr; Home</a>
+        </header>
 
-        <h1 class="text-2xl font-semibold tracking-tight">Push Notifications</h1>
-        <p class="mt-2 text-sm text-slate-600">
-            Subscribe this browser to a topic under your user ID. Anyone who knows both the user ID and the
-            topic can send a notification to it, even when this page is closed. Treat the topic like a password.
-        </p>
+        <main>
+            <section class="page-head">
+                <h1>Push Notifications</h1>
+                <p>
+                    Subscribe this browser to a topic under your user ID. Anyone who knows both the user ID and the
+                    topic can send a notification to it, even when this page is closed. Treat the topic like a password.
+                </p>
+                <details id="ios-help" class="callout">
+                    <summary>Using an iPhone or iPad?</summary>
+                    <p>iOS only delivers notifications to websites added to the Home Screen. It needs iOS / iPadOS 16.4 or later.</p>
+                    <ol class="steps">
+                        <li>Open this page in <strong>Safari</strong>. Other iPhone browsers can't add it.</li>
+                        <li>Tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+                        <li>Open the new <strong>Push</strong> icon on your Home Screen, not Safari.</li>
+                        <li>Tap <strong>Subscribe</strong> and allow notifications when asked.</li>
+                    </ol>
+                    <p class="text-sm">
+                        The Home Screen app has its own storage, so it starts with a new user ID. Paste your old one in to keep it.
+                        Removing the app from the Home Screen also removes its subscription.
+                    </p>
+                </details>
+            </section>
 
-        <details id="ios-help" class="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <summary class="cursor-pointer text-sm font-medium text-slate-900">Using an iPhone or iPad?</summary>
-            <p class="mt-3 text-sm text-slate-600">
-                iOS only delivers notifications to websites added to the Home Screen. It needs iOS / iPadOS 16.4 or later.
-            </p>
-            <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600">
-                <li>Open this page in <span class="font-medium text-slate-900">Safari</span>. Other iPhone browsers can't add it.</li>
-                <li>Tap the <span class="font-medium text-slate-900">Share</span> button, then <span class="font-medium text-slate-900">Add to Home Screen</span>, then <span class="font-medium text-slate-900">Add</span>.</li>
-                <li>Open the new <span class="font-medium text-slate-900">Push</span> icon on your Home Screen, not Safari.</li>
-                <li>Tap <span class="font-medium text-slate-900">Subscribe</span> and allow notifications when asked.</li>
-            </ol>
-            <p class="mt-3 text-xs text-slate-500">
-                The Home Screen app has its own storage, so it starts with a new user ID. Paste your old one in to keep it.
-                Removing the app from the Home Screen also removes its subscription.
-            </p>
-        </details>
+            <p id="push-error" class="error hidden"></p>
 
-        <div class="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <h2 class="text-sm font-medium text-slate-900">Subscribe</h2>
+            <section class="section">
+                <h2>Subscribe</h2>
+                <div class="form">
+                    <div class="field">
+                        <label for="push-user-id">User ID</label>
+                        <div class="field-row">
+                            <input id="push-user-id" type="text" autocomplete="off" spellcheck="false" class="font-mono">
+                            <button id="push-new-user-id" type="button" class="secondary">New</button>
+                        </div>
+                        <p class="hint">Generated for you. To reuse one from before, paste it here.</p>
+                    </div>
 
-            <label class="mt-3 block text-xs font-medium text-slate-600" for="push-user-id">User ID</label>
-            <div class="mt-1 flex gap-2">
-                <input
-                    id="push-user-id"
-                    type="text"
-                    autocomplete="off"
-                    spellcheck="false"
-                    class="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs focus:border-slate-500 focus:outline-none"
-                >
-                <button
-                    id="push-new-user-id"
-                    type="button"
-                    class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                    New
-                </button>
-            </div>
-            <p class="mt-1 text-xs text-slate-500">Generated for you. To reuse one from before, paste it here.</p>
+                    <div class="field">
+                        <label for="push-topic">Topic</label>
+                        <div class="field-row">
+                            <input id="push-topic" type="text" autocomplete="off" spellcheck="false" maxlength="64"
+                                   placeholder="20-64 letters, digits, - or _" class="font-mono">
+                            <button id="push-generate-topic" type="button" class="secondary">Generate</button>
+                        </div>
+                    </div>
 
-            <label class="mt-4 block text-xs font-medium text-slate-600" for="push-topic">Topic</label>
-            <div class="mt-1 flex gap-2">
-                <input
-                    id="push-topic"
-                    type="text"
-                    autocomplete="off"
-                    spellcheck="false"
-                    maxlength="64"
-                    placeholder="20-64 letters, digits, - or _"
-                    class="w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs focus:border-slate-500 focus:outline-none"
-                >
-                <button
-                    id="push-generate-topic"
-                    type="button"
-                    class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                    Generate
-                </button>
-            </div>
+                    <div>
+                        <button id="push-subscribe" type="button">Subscribe</button>
+                    </div>
+                </div>
 
-            <button
-                id="push-subscribe"
-                type="button"
-                class="mt-4 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
-            >
-                Subscribe
-            </button>
+                <h3>Subscribed topics on this browser</h3>
+                <p class="hint">Topics that aren't subscribed to or sent to for 90 days are removed.</p>
+                <p id="push-topics-empty" class="empty mt-3">None yet.</p>
+                <ul id="push-topics" class="mt-4 border-t-2 border-ink"></ul>
+            </section>
 
-            <h3 class="mt-6 text-xs font-medium text-slate-600">Subscribed topics on this browser</h3>
-            <p class="mt-1 text-xs text-slate-500">Topics that aren't subscribed to or sent to for 90 days are removed.</p>
-            <p id="push-topics-empty" class="mt-1 text-sm text-slate-500">None yet.</p>
-            <ul id="push-topics" class="mt-2 grid gap-2"></ul>
-        </div>
+            <section class="section">
+                <h2>Send a notification</h2>
+                <div class="form">
+                    <div class="field">
+                        <label for="send-user-id">User ID</label>
+                        <input id="send-user-id" type="text" autocomplete="off" spellcheck="false" class="font-mono">
+                    </div>
+                    <div class="field">
+                        <label for="send-topic">Topic</label>
+                        <input id="send-topic" type="text" autocomplete="off" spellcheck="false" maxlength="64" class="font-mono">
+                    </div>
+                    <div class="field">
+                        <label for="send-title">Title</label>
+                        <input id="send-title" type="text" maxlength="200">
+                    </div>
+                    <div class="field">
+                        <label for="send-body">Message</label>
+                        <textarea id="send-body" rows="3" maxlength="1000" class="font-sans text-base"></textarea>
+                    </div>
+                    <div>
+                        <button id="push-send" type="button">Send</button>
+                    </div>
+                </div>
+                <p id="push-result" class="success hidden"></p>
+            </section>
 
-        <div class="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <h2 class="text-sm font-medium text-slate-900">Send a notification</h2>
+            <section class="section">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2 class="mb-0!">Send with curl</h2>
+                    <button id="curl-copy" type="button" class="secondary">Copy</button>
+                </div>
+                <p class="hint mt-3">
+                    Built from the send form above. Form fields or JSON both work; limited to one request per second per IP.
+                </p>
+                <pre id="curl-command" class="whitespace-pre! break-normal!"></pre>
+            </section>
+        </main>
 
-            <label class="mt-3 block text-xs font-medium text-slate-600" for="send-user-id">User ID</label>
-            <input
-                id="send-user-id"
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs focus:border-slate-500 focus:outline-none"
-            >
-
-            <label class="mt-4 block text-xs font-medium text-slate-600" for="send-topic">Topic</label>
-            <input
-                id="send-topic"
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
-                maxlength="64"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs focus:border-slate-500 focus:outline-none"
-            >
-
-            <label class="mt-4 block text-xs font-medium text-slate-600" for="send-title">Title</label>
-            <input
-                id="send-title"
-                type="text"
-                maxlength="200"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-            >
-
-            <label class="mt-4 block text-xs font-medium text-slate-600" for="send-body">Message</label>
-            <textarea
-                id="send-body"
-                rows="3"
-                maxlength="1000"
-                class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-            ></textarea>
-
-            <button
-                id="push-send"
-                type="button"
-                class="mt-4 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
-            >
-                Send
-            </button>
-            <p id="push-result" class="mt-3 hidden text-sm text-slate-600"></p>
-        </div>
-
-        <div class="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-medium text-slate-900">Send with curl</h2>
-                <button
-                    id="curl-copy"
-                    type="button"
-                    class="rounded-md border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                    Copy
-                </button>
-            </div>
-            <p class="mt-1 text-xs text-slate-500">
-                Built from the send form above. Form fields or JSON both work; limited to one request per second per IP.
-            </p>
-            <pre id="curl-command" class="mt-3 overflow-x-auto whitespace-pre rounded-md bg-slate-900 p-3 font-mono text-xs text-slate-100"></pre>
-        </div>
-
-        <p id="push-error" class="mt-3 hidden rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"></p>
+        <footer class="site-footer">Notifications are delivered through your browser's push service.</footer>
     </div>
 
     <script>
@@ -256,24 +207,24 @@
 
             for (const t of topics) {
                 const li = document.createElement("li");
-                li.className = "flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2";
+                li.className = "flex flex-wrap items-center gap-3 border-b-2 border-ink py-4";
 
                 const text = document.createElement("div");
-                text.className = "min-w-0 flex-1";
+                text.className = "min-w-0 flex-1 basis-64";
                 const topic = document.createElement("span");
-                topic.className = "block truncate font-mono text-xs text-slate-900";
+                topic.className = "block truncate font-mono text-sm font-semibold";
                 topic.textContent = t.topic;
                 const userId = document.createElement("span");
-                userId.className = "block truncate font-mono text-xs text-slate-500";
+                userId.className = "block truncate font-mono text-xs text-subtle";
                 userId.textContent = "user " + t.userId;
                 const lastUsed = document.createElement("span");
-                lastUsed.className = "block text-xs text-slate-500";
+                lastUsed.className = "block text-xs text-subtle";
                 lastUsed.textContent = "last used " + new Date(t.lastUsedAt).toLocaleString();
                 text.append(topic, userId, lastUsed);
 
                 const useBtn = document.createElement("button");
                 useBtn.type = "button";
-                useBtn.className = "text-sm text-slate-500 hover:underline";
+                useBtn.className = "secondary";
                 useBtn.textContent = "Use";
                 useBtn.addEventListener("click", () => {
                     sendUserIdEl.value = t.userId;
@@ -284,7 +235,7 @@
 
                 const removeBtn = document.createElement("button");
                 removeBtn.type = "button";
-                removeBtn.className = "text-sm text-red-600 hover:underline";
+                removeBtn.className = "secondary text-danger! border-danger!";
                 removeBtn.textContent = "Remove";
                 removeBtn.addEventListener("click", () => removeTopic(t));
 

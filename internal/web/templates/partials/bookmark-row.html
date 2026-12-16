@@ -1,22 +1,23 @@
 {{define "bookmark-row"}}
-<li id="bookmark-{{.ID}}" class="flex items-start gap-3 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-    <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 grid place-items-center text-sm font-bold shrink-0">{{initial .Title}}</div>
+<li id="bookmark-{{.ID}}" class="group flex items-start gap-4 sm:gap-6 py-5 transition-[background-color,padding] duration-150 hover:bg-accent hover:px-4 hover:text-on-accent">
+    <div class="w-11 h-11 border-2 border-current grid place-items-center font-display text-lg font-bold shrink-0">{{initial .Title}}</div>
     <div class="min-w-0 flex-1">
-        <a href="{{.URL}}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold hover:text-indigo-600 dark:hover:text-indigo-400 truncate block">
+        <a href="{{.URL}}" target="_blank" rel="noopener noreferrer" class="block truncate font-display text-xl sm:text-2xl font-bold tracking-tight text-current no-underline hover:underline">
             {{.Title}}
         </a>
-        <p class="truncate text-xs text-zinc-400">{{.URL}}</p>
+        <p class="truncate font-mono text-xs text-subtle group-hover:text-on-accent">{{.URL}}</p>
         {{if .Description}}
-            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{.Description}}</p>
+            <p class="mt-1 text-[15px] text-muted group-hover:text-on-accent">{{.Description}}</p>
         {{end}}
         {{if .Tags}}
-            <p class="mt-1 text-xs text-zinc-400">{{.Tags}}</p>
+            <p class="mt-2"><span class="inline-block bg-ink text-paper px-2 py-0.5 text-xs font-medium uppercase tracking-wide group-hover:bg-on-accent group-hover:text-white">{{.Tags}}</span></p>
         {{end}}
     </div>
-    <div class="flex shrink-0 gap-1">
+    <div class="flex shrink-0 gap-2">
         <button
             aria-label="Edit"
-            class="w-7 h-7 rounded-md grid place-items-center text-zinc-500 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950 dark:hover:text-indigo-400"
+            title="Edit"
+            class="w-10 h-10 grid place-items-center border-2 border-current bg-transparent cursor-pointer hover:bg-paper hover:text-ink"
             hx-get="/bookmarks/{{.ID}}/edit"
             hx-target="#modal-root"
             hx-swap="innerHTML"
@@ -25,7 +26,8 @@
         </button>
         <button
             aria-label="Delete"
-            class="w-7 h-7 rounded-md grid place-items-center text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+            title="Delete"
+            class="w-10 h-10 grid place-items-center border-2 border-current bg-transparent cursor-pointer hover:bg-danger hover:border-danger hover:text-white"
             hx-get="/bookmarks/{{.ID}}/confirm-delete"
             hx-target="#modal-root"
             hx-swap="innerHTML"

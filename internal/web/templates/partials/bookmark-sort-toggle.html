@@ -8,7 +8,7 @@
         hx-include="[name='q']"
         hx-target="#bookmark-list"
         hx-swap="outerHTML"
-        class="w-9 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 grid place-items-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+        class="w-11 h-11 grid place-items-center border-2 border-ink bg-paper text-ink text-lg cursor-pointer hover:bg-accent hover:text-on-accent">
     {{if eq .Sort "asc"}}&#8593;{{else if eq .Sort "desc"}}&#8595;{{else}}&#8645;{{end}}
 </button>
 {{end}}

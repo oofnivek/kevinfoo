@@ -2,6 +2,410 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Bold editorial theme.
+   Fonts: Space Grotesk (display) + Inter (body), loaded in each page's <head>.
+   Change --color-accent to re-colour the whole site (try #ff5a36, #7cf0b6, #9ec5ff).
+   Tokens are Tailwind theme colours, so utilities like bg-accent, border-ink,
+   text-muted and font-display work in templates too. */
 @theme {
-    --font-sans: "Instrument Sans", system-ui, sans-serif;
+    --color-ink: #0a0a0a;
+    --color-paper: #ffffff;
+    --color-muted: #404040;
+    --color-subtle: #525252;
+    --color-accent: #ffd60a;
+    --color-on-accent: #0a0a0a;
+    --color-danger: #b00020;
+    --color-code-bg: #0a0a0a;
+    --color-code-fg: #ffffff;
+
+    --font-sans: "Inter", system-ui, sans-serif;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* Dark mode flips ink and paper; the accent keeps dark text on it. */
+.dark {
+    --color-ink: #f5f5f5;
+    --color-paper: #0a0a0a;
+    --color-muted: #c4c4c4;
+    --color-subtle: #a3a3a3;
+    --color-danger: #ff6b6b;
+    --color-code-bg: #1c1c1c;
+}
+
+/* ---------- Base: element styles, scoped to pages with <body class="editorial"> ---------- */
+@layer base {
+    body {
+        background: var(--color-paper);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    a { color: var(--color-ink); }
+
+    a:focus-visible, button:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible, summary:focus-visible {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 3px;
+    }
+
+    :where(.editorial) button,
+    :where(.editorial) input[type="submit"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 22px;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+        border: 2px solid var(--color-ink);
+        border-radius: 0;
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: transform .08s ease, box-shadow .08s ease;
+    }
+    :where(.editorial) button:hover:not(:disabled),
+    :where(.editorial) input[type="submit"]:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 4px 4px 0 var(--color-ink);
+    }
+    :where(.editorial) button:active { transform: none; box-shadow: none; }
+    :where(.editorial) button:disabled { opacity: .5; cursor: not-allowed; }
+    :where(.editorial) button.secondary {
+        background: var(--color-paper);
+        color: var(--color-ink);
+    }
+
+    :where(.editorial) label {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    :where(.editorial) :is(input[type="text"], input[type="password"], input[type="email"],
+        input[type="url"], input[type="search"], input:not([type]), select, textarea) {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        background: var(--color-paper);
+        color: var(--color-ink);
+        border: 2px solid var(--color-ink);
+        border-radius: 0;
+        font-family: var(--font-sans);
+        font-size: 16px;
+    }
+    :where(.editorial) textarea {
+        min-height: 120px;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+    :where(.editorial) textarea[readonly] { background: var(--color-code-bg); color: var(--color-code-fg); }
+    :where(.editorial) select {
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%),
+                          linear-gradient(135deg, var(--color-ink) 50%, transparent 50%);
+        background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+        background-size: 6px 6px;
+        background-repeat: no-repeat;
+        padding-right: 40px;
+    }
+    :where(.editorial) :is(input, select, textarea):focus {
+        box-shadow: 4px 4px 0 var(--color-accent);
+        outline: none;
+    }
+
+    :where(.editorial) pre {
+        margin: 16px 0;
+        padding: 20px;
+        background: var(--color-code-bg);
+        color: var(--color-code-fg);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+    code { font-family: var(--font-mono); font-size: 0.92em; }
+}
+
+/* ---------- Components ---------- */
+@layer components {
+    .container-ed {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 32px;
+    }
+
+    /* Header */
+    .site-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 28px 0;
+        border-bottom: 2px solid var(--color-ink);
+    }
+    .brand {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+    }
+    .back-link {
+        font-family: var(--font-display);
+        font-weight: 700;
+        text-decoration: none;
+        text-transform: uppercase;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+
+    /* Link styled as a button */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 22px;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+        border: 2px solid var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform .08s ease, box-shadow .08s ease;
+    }
+    .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--color-ink); }
+    .btn:active { transform: none; box-shadow: none; }
+    .btn-secondary { background: var(--color-paper); color: var(--color-ink); }
+
+    /* Home hero */
+    .hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px 48px;
+        padding: 72px 0 56px;
+    }
+    .hero h1 {
+        margin: 0;
+        flex: 1 1 560px;
+        font-family: var(--font-display);
+        font-size: clamp(64px, 10vw, 120px);
+        line-height: 0.92;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+    }
+    .hero-mark {
+        display: inline-block;
+        width: 0.23em;
+        height: 0.23em;
+        margin-left: 0.08em;
+        background: var(--color-accent);
+        border: 2px solid var(--color-ink);
+    }
+    .hero p {
+        margin: 0 0 10px;
+        flex: 0 1 320px;
+        font-size: 20px;
+        line-height: 1.5;
+        color: var(--color-muted);
+    }
+
+    /* Tool list (home) */
+    .tool-list {
+        list-style: none;
+        margin: 0 0 96px;
+        padding: 0;
+        border-top: 2px solid var(--color-ink);
+    }
+    .tool-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 32px;
+        padding: 32px 0;
+        border-bottom: 2px solid var(--color-ink);
+        text-decoration: none;
+        transition: background .15s ease, padding .15s ease;
+    }
+    .tool-row:hover { background: var(--color-accent); padding-left: 16px; padding-right: 16px; }
+    .tool-row:hover, .tool-row:hover * { color: var(--color-on-accent); }
+    .tool-num {
+        width: 48px;
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--color-subtle);
+    }
+    .tool-name {
+        flex: 0 1 460px;
+        font-family: var(--font-display);
+        font-size: clamp(32px, 4vw, 44px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+    }
+    .tool-desc {
+        flex: 1 1 220px;
+        font-size: 17px;
+        line-height: 1.5;
+        color: var(--color-muted);
+    }
+    .tool-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border: 2px solid var(--color-ink);
+        border-radius: 50%;
+        font-size: 22px;
+        background: var(--color-paper);
+    }
+    .tool-row:hover .tool-arrow { background: #ffffff; border-color: var(--color-on-accent); }
+    .tag {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 8px;
+        background: var(--color-ink);
+        color: var(--color-paper);
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        vertical-align: middle;
+    }
+    .tool-row:hover .tag { background: var(--color-on-accent); color: #ffffff; }
+
+    /* Inner pages */
+    .page-head {
+        padding: 56px 0 40px;
+        border-bottom: 2px solid var(--color-ink);
+    }
+    .page-head h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(48px, 7vw, 88px);
+        line-height: 0.95;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+    }
+    .page-head p {
+        margin: 20px 0 0;
+        max-width: 720px;
+        font-size: 19px;
+        color: var(--color-muted);
+    }
+    .section {
+        padding: 40px 0;
+        border-bottom: 2px solid var(--color-ink);
+    }
+    .section h2 {
+        margin: 0 0 20px;
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+    .section h3 {
+        margin: 28px 0 8px;
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 700;
+    }
+    .section p { max-width: 760px; color: var(--color-muted); }
+
+    /* Forms */
+    .form { display: flex; flex-direction: column; gap: 20px; max-width: 640px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field-row { display: flex; gap: 12px; align-items: stretch; }
+    .field-row > input { flex: 1 1 auto; min-width: 0; }
+    .hint { margin: 0; font-size: 14px; color: var(--color-subtle); }
+
+    /* Content blocks */
+    .callout {
+        margin: 24px 0;
+        padding: 20px 24px;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+        border: 2px solid var(--color-ink);
+    }
+    .callout summary, .callout strong { font-family: var(--font-display); font-weight: 700; }
+    .callout summary { cursor: pointer; font-size: 18px; }
+    .callout p, .section .callout p { color: var(--color-on-accent); margin: 8px 0 0; }
+    .steps { margin: 12px 0 0; padding-left: 22px; list-style: decimal; }
+    .steps li { margin: 6px 0; }
+    .empty { color: var(--color-subtle); font-style: italic; }
+    .error {
+        margin: 16px 0 0;
+        padding: 12px 16px;
+        border: 2px solid var(--color-danger);
+        border-left-width: 8px;
+        color: var(--color-danger);
+        font-weight: 500;
+    }
+    .form .error { margin: 0; }
+    .success {
+        margin: 16px 0 0;
+        padding: 12px 16px;
+        border: 2px solid var(--color-ink);
+        border-left: 8px solid var(--color-accent);
+        font-weight: 500;
+    }
+
+    /* Login */
+    .login-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 48px;
+        padding: 72px 0 96px;
+    }
+    .login-wrap h1 {
+        flex: 1 1 360px;
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(56px, 9vw, 104px);
+        line-height: 0.92;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+    }
+    .login-wrap .form { flex: 1 1 360px; }
+
+    /* Footer */
+    .site-footer {
+        padding: 32px 0 48px;
+        font-size: 14px;
+        color: var(--color-subtle);
+    }
+
+    @media (max-width: 640px) {
+        .container-ed { padding: 0 20px; }
+        .tool-row { padding: 24px 0; }
+        .tool-arrow { width: 44px; height: 44px; font-size: 18px; }
+        .field-row { flex-direction: column; }
+    }
 }
