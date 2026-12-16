@@ -51,6 +51,12 @@ var papers = []Paper{
 		passwordHash: "f7cd029d97a2d96a0a7b33f5db8eca8d4d88db175c7e23736ffc69231e317443"},
 	{Level: 4, Number: 1, Topics: p4Paper1,
 		passwordHash: "ee825fb480b0cdecf003f30cc41378262a1e28b7fdcc94c1846eb1deb6693566"},
+	{Level: 4, Number: 2, Topics: p4Paper2,
+		passwordHash: "35bfe3d43a2a8da88bdf60eb4f0a08024b0d369acc1275bb57f45d72847a06c1"},
+	{Level: 4, Number: 3, Topics: p4Paper3,
+		passwordHash: "7e2461f0f482cef03a5cfcf728380f58070297e59781c8c22fa9c565e28acdf5"},
+	{Level: 4, Number: 4, Topics: p4Paper4,
+		passwordHash: "8254d29b591a1fd566fff4cc168e5cad05ed18bb22f559a8951da770da5b0415"},
 }
 
 // Levels returns every level that has papers.
