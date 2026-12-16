@@ -17,7 +17,7 @@
                 <h1>P3 Science Paper</h1>
                 <p>
                     Multiple-choice practice on Singapore Primary 3 Science topics. Choose A, B, C or D
-                    for each question, then check your answers. Each question carries 2 marks.
+                    for each question, then check your answers.
                 </p>
                 <p class="hint">Original practice questions, not an official MOE or school paper.</p>
             </section>
@@ -51,8 +51,6 @@
                   why: "Mammals have hair or fur and feed their young with milk." },
                 { q: "An animal has six legs and three main body parts. Which group does it belong to?", o: ["Fish", "Reptiles", "Insects", "Birds"], a: "C",
                   why: "Insects have six legs and three body parts: head, thorax and abdomen." },
-                { q: "Which characteristic do all birds have?", o: ["They can fly.", "They can swim.", "They have feathers.", "They eat only seeds."], a: "C",
-                  why: "All birds have feathers. Some birds, such as ostriches and penguins, cannot fly." },
                 { q: "Mould is growing on a slice of bread. Which statement about the mould is true?", o: ["It is a non-living thing.", "It gets its food from the bread.", "It makes its own food.", "It is a flowering plant."], a: "B",
                   why: "Mould is a fungus. Fungi cannot make their own food, so the mould feeds on the bread." },
                 { q: "Which statement about bacteria is true?", o: ["They are living things too small to see with our eyes alone.", "They are tiny insects.", "All of them are harmful.", "They are non-living things."], a: "A",
@@ -61,8 +59,6 @@
             { topic: "Materials", questions: [
                 { q: "Which properties should the material for a raincoat have?", o: ["Stiff and absorbent", "Stiff and waterproof", "Flexible and absorbent", "Flexible and waterproof"], a: "D",
                   why: "A raincoat must keep water out and bend easily as the wearer moves." },
-                { q: "Clear glass is used for windows mainly because it", o: ["bends easily", "allows most light to pass through", "absorbs water", "floats on water"], a: "B",
-                  why: "Clear glass is transparent, so we can see through it." },
                 { q: "Weights were hung on four strips of the same size until each strip broke. P broke at 4 kg, Q at 6 kg, R at 9 kg and S at 2 kg. Which strip is the strongest?", o: ["P", "Q", "R", "S"], a: "C",
                   why: "R held the greatest weight before breaking, so it is the strongest." },
                 { q: "Mei wants to find out which type of cloth absorbs the most water. What should she keep the same for a fair test?", o: ["Only the colour of the cloths", "The type of cloth", "The amount of water absorbed", "The size of the cloths and the time they are in the water"], a: "D",
@@ -101,15 +97,12 @@
                   why: "A freely hanging magnet rests in a north-south direction. A compass works this way." },
                 { q: "Which action can cause a magnet to lose its magnetism?", o: ["Keeping it in a wooden drawer", "Wrapping it in paper", "Putting it in water for a few seconds", "Dropping it on the floor many times"], a: "D",
                   why: "Dropping, hammering or strongly heating a magnet can weaken it." },
-                { q: "Four magnets were used to pick up identical paper clips. P picked up 5, Q picked up 12, R picked up 8 and S picked up 3. Which magnet is the strongest?", o: ["P", "Q", "R", "S"], a: "B",
-                  why: "Q picked up the most paper clips, so it is the strongest." },
                 { q: "One end of bar X is repelled by a magnet. What does this tell us about bar X?", o: ["It is made of wood.", "It is not magnetic.", "It is a magnet.", "It is made of copper."], a: "C",
                   why: "Only two magnets can repel each other. A magnetic material that is not a magnet is only attracted." }
             ]}
         ];
 
         const LETTERS = ["A", "B", "C", "D"];
-        const MARKS = 2;
         const form = document.getElementById("paper");
         const score = document.getElementById("score");
         const progress = document.getElementById("progress");
@@ -187,8 +180,9 @@
             const missing = unanswered();
             if (missing && !confirm(missing + " not answered yet. Check answers anyway?")) return;
             const correct = items.filter(mark).length;
-            score.textContent = "You got " + correct + " out of " + items.length + " correct: " +
-                correct * MARKS + " / " + items.length * MARKS + " marks. Scroll up to see the explanations.";
+            const wrong = items.length - missing - correct;
+            score.textContent = correct + " correct, " + wrong + " wrong" +
+                (missing ? ", " + missing + " not answered" : "") + ". Scroll up to see the explanations.";
             score.classList.remove("hidden");
             checkButton.disabled = true;
             score.focus();
