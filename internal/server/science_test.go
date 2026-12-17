@@ -151,9 +151,9 @@ func TestUnknownSciencePaper(t *testing.T) {
 	}
 }
 
-func TestOnlyP3Paper1IsOpen(t *testing.T) {
+func TestOnlyP3Papers1To3AreOpen(t *testing.T) {
 	for _, p := range allPapers() {
-		if want := p.Path() == "/p3-science/1"; p.Open() != want {
+		if want := p.Level == 3 && p.Number <= 3; p.Open() != want {
 			t.Errorf("%s open = %t, want %t", p.Title(), p.Open(), want)
 		}
 	}
@@ -189,14 +189,14 @@ func TestLockedPapersShowNeitherQuestionsNorAnswers(t *testing.T) {
 }
 
 func TestUnlockRejectsWrongPassword(t *testing.T) {
-	rec := requestScience(t, "POST", "/p3-science/2/unlock")
+	rec := requestScience(t, "POST", "/p3-science/4/unlock")
 	if rec.Code != http.StatusUnauthorized || len(rec.Result().Cookies()) != 0 {
 		t.Errorf("status = %d with %d cookies, want 401 and none", rec.Code, len(rec.Result().Cookies()))
 	}
 }
 
 func TestPaperCookieCannotBeExtendedOrReusedAfterExpiry(t *testing.T) {
-	p := allPapers()[1] // the first paper is open
+	p := allPapers()[3] // the first three papers are open
 	expired := strconv.FormatInt(time.Now().Add(-time.Minute).Unix(), 10)
 	later := strconv.FormatInt(time.Now().Add(time.Hour).Unix(), 10)
 	for name, value := range map[string]string{
